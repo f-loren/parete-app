@@ -1,0 +1,437 @@
+/* Parete: il posto dei pezzi di PindotUI (pindot/) e ciò che è solo di Parete: la tela a puntini, le stampe, le
+   maniglie, la striscia, il contorno di scelta azzurro. Pezzi, colori, carattere e misure dei comandi stanno in pindot/.
+   «Tela ferma» (decisioni 60-63): barra, pannello e barra di stato fermi e attaccati. Scura solo la foto grande. */
+
+:root {
+  --barra: var(--riga-sopra);   /* barra in alto, pannello, barra di stato */
+  --scelta: rgba(63, 184, 214, .8); /* scelta, maniglie e guide: azzurro chiaro, velato (51) */
+  --scelta-velo: rgba(63, 184, 214, .12);
+
+  --testata-riquadro-h: 48px;
+  --quadratino: 12px;
+  --riga-targhetta: 22px;
+
+  --spazio-filo: 2px;
+  --spazio-stretto: 5px;        /* la cornice bianca della stampa */
+  --spazio-controllo: 6px;
+  --spazio-barra: 10px;
+  --spazio-griglia-fine: 40px;
+
+  /* griglia delle pareti */
+  --elenco-margine: 20px;       /* allineata alla barra */
+  --elenco-sopra: 16px;
+  --elenco-gap: 16px;
+  --scheda-min: 380px;
+
+  /* misure */
+  --bar-h: 52px;                /* la barra in alto, semafori compresi */
+  --semafori-w: 84px;           /* il loro posto, a sinistra (solo dentro l'app) */
+  --status-h: 28px;
+  --menu-pareti-w: 260px;
+  --nome-campo-min: 160px;      /* il nome di un riquadro che si riscrive da lontano */
+  --quadri-foto-w: 40px;        /* le colonne del pannello senza scelta */
+  --quadri-stampe-w: 100px;
+  --e-foto-w: 45px;
+  --e-foto-h: 30px;
+  --e-elenco-h: 240px;
+  --esporta-w: 720px;
+  --numero-w: 80px;
+  --vuoto-w: 420px;
+  --vuoto-sopra: 64px;
+  --invito-w: 520px;
+  --invito-pad: 32px 32px 24px;
+  --print-w: 142px;             /* cornice bianca: foto 132×88 + 5 di margine */
+  --photo-w: 132px;
+  --photo-h: 88px;
+  --fantasmi-w: 300px;
+  --fantasmi-h: 112px;
+  --fantasma-passo: 79px;
+  --puntini-passo: 24px;
+  --puntini-passo-miniatura: 10px;
+  --anello-stampa: 4px;
+  --scelta-tratto: 2.5px;
+  --scelta-distanza: 3px;
+  --selettore-tratto: 1px;
+  --avanzamento-w: 120px;
+
+  /* maniglie e guide, in punti dello schermo */
+  --maniglia: 8px;
+  --maniglia-tratto: 1.5px;
+  --maniglia-presa: 24px;       /* quanto si afferra */
+  --maniglia-dentro: 4px;       /* quanto la presa entra nella stampa: il resto sta fuori */
+  --guida-tratto: 1px;
+
+  /* pannello a destra */
+  --insp-w: 288px;
+  --insp-etichetta-w: 76px;
+  --palco-margine: 24px;
+  --riga-dato-h: 36px;
+  --anteprima-h: 130px;
+
+  /* angoli delle cose di Parete; quelli dei pezzi li dà la libreria */
+  --radius-maniglia: 2px;       /* maniglie e quadratini del colore */
+  --radius-piccolo: 3px;        /* etichette, targhetta, miniature */
+  --radius-frame: 6px;          /* riquadri */
+
+  --livello-sotto: -1;
+  --livello-sopra: 1;
+  --livello-trascina: 2;
+  --livello-contatore: 45;
+
+  --ombra-stampa: 0 1px 2px rgba(0, 0, 0, .2), 0 5px 12px rgba(0, 0, 0, .08);
+  --ombra-stampa-piccola: 0 .5px 1.5px rgba(0, 0, 0, .25);
+  /* un'immagine, non un gradiente, anche quando è vuota: in Safari sul Mac con le foto in vista la tela passa da 11 a 60
+     fotogrammi al secondo (test/velocita, 22/12); senza sfondo resta lenta */
+  --trama: url("../img/puntino.png");
+  --trama-buio: url("../img/puntino-buio.png");
+  --senza-trama: url("../img/vuoto.png");
+  /* le stesse ombre di DESIGN.md già disegnate, a 2x: l'anello attorno alla stampa è largo quanto qui */
+  --ombra-ferma: url("../img/ombra.png") 48;
+  --ombra-ferma-w: 24px;
+  --ombra-presa: url("../img/ombra-presa.png") 96;
+  --ombra-presa-w: 48px;
+}
+
+/* La pagina non scorre: scorrono le sue zone. */
+html, body { height: 100%; }
+body { min-height: 0; background: var(--tela); overflow: hidden; overscroll-behavior: none; cursor: default; -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none; }
+ul, ol, dl, dd, fieldset, legend { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+h2, h3 { font-size: inherit; font-weight: inherit; } /* corpo e peso li dà la classe del pezzo */
+input { -webkit-user-select: text; user-select: text; }
+::selection { background: var(--inchiostro); color: var(--superficie); }
+.sprite { position: absolute; width: 0; height: 0; }
+
+/* Finestra: barra, contenuto e barra di stato. La tela ha i puntini; barra e pannello sono pieni e fermi (niente
+   sfocature: costano a ogni fotogramma). La parete (#parete) resta nella sua zona della griglia: puntatore, bordi e
+   misure della vista contano solo quella. */
+.window {
+  position: relative; display: flex; flex-direction: column; height: 100%;
+  background: var(--trama) 0 0 / var(--puntini-passo) var(--puntini-passo) var(--tela);
+}
+.window:has(.canvas.lontano) { background-image: var(--senza-trama); } /* come la parete (decisione 48) */
+/* Le due viste stanno nella stessa pagina: l'attributo di .window dice quale si vede */
+.window[data-vista="elenco"] .solo-parete, .window[data-vista="parete"] .solo-elenco { display: none; }
+
+/* Barra in alto: la «bar fissa» della libreria, col fondo di pannello e barra di stato e alta quanto chiedono i semafori
+   (decisione 60). I comandi stanno su una riga anche a 720. */
+.bar.toolbar { flex: none; height: var(--bar-h); background: var(--barra); padding-inline: var(--spazio-5) var(--spazio-3); }
+/* la ricerca della «bar fissa» è fatta per una barra bianca: su questa resta bianca col filo, come approvata */
+.bar.toolbar .cerca > .inp { background-color: var(--superficie); box-shadow: inset 0 0 0 1px var(--linea); }
+.toolbar .btn, .toolbar .avanzamento-t { white-space: nowrap; }
+/* i comandi non si stringono sotto la loro scritta: si accorcia solo il nome, coi puntini */
+.toolbar .acts { flex: none; flex-wrap: nowrap; }
+.window[data-vista="elenco"] .bar.toolbar > .bar-nav { flex-shrink: 0; }
+.window[data-vista="parete"] .bar.toolbar > .bar-nav { min-width: 0; } /* la libreria gli tiene 160px: qui il nome cede tutto */
+.semafori .bar.toolbar { padding-left: var(--semafori-w); } /* ponte.semafori */
+.title { display: flex; align-items: center; gap: var(--spazio-2); min-width: 0; flex: 0 1 auto; margin-right: auto; }
+.title.solo-elenco { flex: none; }
+.title p { font-size: var(--corpo-didascalia); color: var(--grigio); white-space: nowrap; }
+.title .name-field {
+  flex: 0 1 auto; min-width: 0; field-sizing: content; height: var(--pulsante-altezza);
+  font: var(--peso-titolo-3) var(--corpo-titolo-3)/var(--interlinea-titolo-3) var(--font); color: var(--inchiostro);
+  border: 1px solid transparent; border-radius: var(--campo-angolo); padding: 0 var(--spazio-1) 0 var(--spazio-2); margin-left: calc(-1 * var(--spazio-2));
+  background: none; text-overflow: ellipsis;
+}
+/* Coi semafori il campo non rientra: il nome stacca dal pulsante verde */
+.semafori .title .name-field { margin-left: 0; }
+.semafori .title.solo-elenco { margin-left: var(--spazio-2); }
+.title .name-field:hover { border-color: var(--linea); }
+.title .name-field:focus { border-color: var(--inchiostro); outline: 3px solid var(--focus); outline-offset: 0; }
+.title .cambia[aria-expanded="true"] { background: var(--tasto); } /* il suo menu è aperto */
+/* Elenco vuoto: il giallo è quello in mezzo, quello in cima torna color tasto */
+.window:has(.vuoto .btn-primary) .toolbar .btn-primary { background: var(--tasto); }
+.window:has(.vuoto .btn-primary) .toolbar .btn-primary:hover { background: var(--tasto-sopra); }
+
+/* Preparazione delle miniature */
+.toolbar .avanzamento { flex: none; width: var(--avanzamento-w); gap: 0; font-size: var(--corpo-didascalia); line-height: var(--interlinea-didascalia); }
+
+/* Messaggi: un errore del database o un salvataggio non riuscito */
+.avviso { flex: none; margin: var(--spazio-3); z-index: var(--livello-sopra); }
+.avviso .messaggio-t { flex-basis: calc(var(--spazio-12) * 2); -webkit-user-select: text; user-select: text; } /* si stringe il testo prima che i comandi vadano a capo */
+.messaggio[role="alert"] > .ic { color: var(--errore); }
+/* Fine di un rilascio: stessa forma, ma è una notizia e non un errore. Sta sopra la parete: se la
+   spingesse, le stampe appena lasciate si sposterebbero da sotto il puntatore */
+.avviso.esito { position: absolute; grid-area: 1 / 1 / 2 / 2; inset: 0 0 auto; z-index: var(--livello-trascina); } /* solo sulla parete, non sul pannello */
+
+.content { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+
+/* Elenco delle pareti: la scheda è .card, dentro la parete in piccolo */
+.lista { overflow: auto; position: relative; min-height: 0; }
+.grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--scheda-min), 1fr));
+  gap: var(--elenco-gap); padding: var(--elenco-sopra) var(--elenco-margine) var(--spazio-griglia-fine);
+}
+.card { position: relative; min-width: 0; }
+.apri, .edit {
+  display: flex; flex-direction: column; justify-content: flex-start; width: 100%; height: 100%; text-align: left;
+  padding: var(--spazio-2) var(--spazio-2) var(--spazio-3); background: none; border: 0; border-radius: inherit;
+}
+.apri:focus-visible { outline-offset: calc(var(--spazio-1) * -1); }
+.thumb {
+  position: relative; display: block; flex: none; width: 100%; aspect-ratio: 16 / 10; border-radius: calc(var(--scheda-angolo) - var(--spazio-2)); overflow: hidden;
+  background-color: var(--tela); background-image: radial-gradient(circle, var(--puntini) 1px, transparent 1.3px);
+  background-size: var(--puntini-passo-miniatura) var(--puntini-passo-miniatura);
+  box-shadow: inset 0 0 0 1px var(--linea);
+}
+.mini { position: absolute; background: var(--superficie); box-shadow: var(--ombra-stampa-piccola); }
+.mini img { position: absolute; object-fit: contain; }
+.c-name {
+  margin: var(--spazio-3) var(--spazio-2) 0; flex: none; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.c-meta { justify-content: flex-start; gap: var(--spazio-1); margin: var(--spazio-filo) var(--spazio-2) 0; } /* data e conto vicini */
+.c-meta .quante { flex: none; }
+.c-meta .quante::before { content: "· "; }
+.edit .inp { margin-block: var(--spazio-2) var(--spazio-1); } /* l'anello di fuoco non tocca la data */
+/* Parete col menu aperto: contorno di scelta attorno alla scheda */
+.card.target { box-shadow: 0 0 0 2px var(--scelta), var(--ombra-bassa); }
+.more { position: absolute; top: var(--spazio-4); right: var(--spazio-4); opacity: 0; }
+/* è l'ultimo figlio di .card, che gli passa l'angolo in basso: resta tondo (difetto di PindotUI) */
+.more { border-radius: 50% !important; }
+.card:hover .more, .card:focus-within .more, .card.target .more { opacity: 1; }
+
+/* I menu sono div aperti da js/menu.js (niente popover): posto e apertura stanno qui.
+   Senza pindot.js il puntatore non porta il fuoco sulla voce: l'evidenza al passaggio è questa. */
+.menu:not([hidden]) { display: flex; position: absolute; z-index: var(--livello-menu); }
+.menu-v:hover:not(:disabled) { background: var(--velo); }
+/* Il menu delle pareti (decisione 61): scorrono le pareti, le tre voci in fondo restano */
+.menu-pareti { width: var(--menu-pareti-w); max-height: calc(100% - var(--bar-h) - var(--spazio-3)); border: 1px solid var(--linea); }
+.menu-pareti ul { flex: 0 1 auto; min-height: 0; overflow: auto; }
+.menu-pareti .name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.menu-pareti .count { flex: none; font-size: var(--corpo-didascalia); font-weight: var(--peso-testo); color: var(--grigio); } /* leggero anche sulla parete aperta */
+
+/* conti in cifre tabulari (DESIGN.md): le colonne restano allineate e la percentuale non balla */
+.title p, .menu-pareti .count, .conto, .sposta .quante, .mondo .meta, .esporta header p, .e-testa .quante,
+.ingrandimento [data-percento], .grande .pos, .status { font-variant-numeric: tabular-nums; }
+
+.vuoto { grid-column: 1 / -1; width: min(var(--vuoto-w), 100%); margin: var(--vuoto-sopra) auto; }
+
+/* «Sposta in riquadro…»: righe fitte; il nome va a capo al più due righe */
+.sposta .opt { padding: var(--spazio-1) var(--spazio-3); border-radius: var(--campo-angolo); }
+.sposta .opt + .opt { margin-top: var(--spazio-filo); }
+.sposta .swatch { margin-top: calc((var(--interlinea-testo) - var(--quadratino)) / 2); }
+.sposta .nome { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+
+/* Nell'app Mac i semafori stanno nella barra in alto: le finestre restano sotto, anche a 720×480 */
+.semafori .foglio { --finestra-sopra: var(--bar-h); --finestra-alta: calc(100dvh - var(--bar-h)); }
+/* Finestra Esporta: le scelte a sinistra, i file che escono a destra; gli altri stati sono un foglio stretto */
+/* Con le scelte: 720 e alta quanto loro, l'elenco dei file scorre dentro (senza vuoti).
+   Negli altri stati resta la finestra stretta della libreria. */
+.foglio.esporta[data-vista="scelte"] { width: min(var(--esporta-w), calc(100% - var(--spazio-12))); }
+.esporta header { flex: none; overflow-wrap: anywhere; padding-bottom: var(--spazio-3); }
+.esporta header .sh-t { padding-bottom: var(--spazio-1); }
+.esporta header p { padding-inline: var(--spazio-6); color: var(--grigio); }
+.esporta header .e-errore { color: var(--errore); }
+.e-corpo { flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, auto); min-height: 0; }
+.e-scelte { overflow: auto; padding: var(--spazio-1) var(--spazio-4) var(--spazio-4) var(--spazio-6); }
+.e-scelte > :last-child { margin-bottom: 0; }
+/* «Lato lungo» vale solo per «JPEG per i post»: rientrato sotto la sua scelta, etichetta e campo in riga */
+.e-scelte .rientro { display: flex; align-items: center; gap: var(--spazio-2); padding-left: calc(var(--casella-lato) + var(--spazio-3)); }
+.rientro .fld-l { padding: 0; color: var(--inchiostro); font-size: var(--corpo-testo); }
+.rientro .inp { flex: none; width: var(--numero-w); }
+.e-cartella-blocco { margin-top: var(--spazio-3); padding-top: var(--spazio-3); border-top: 1px solid var(--linea); }
+.e-cartella { display: flex; align-items: center; gap: var(--spazio-3); }
+.e-cartella p { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.e-cartella .da { display: block; }
+.e-anteprima { contain: size; overflow: auto; margin: 0 var(--spazio-6) var(--spazio-4) 0; padding: var(--spazio-2) var(--spazio-3); border-radius: var(--campo-angolo); background: var(--tela); border: 1px solid var(--linea); }
+.e-file li { display: flex; align-items: center; gap: var(--spazio-3); padding: var(--spazio-1) 0; }
+.e-file li + li:not(.e-testa) { border-top: 1px solid var(--linea); }
+.e-foto { flex: none; width: var(--e-foto-w); height: var(--e-foto-h); object-fit: contain; border-radius: var(--radius-piccolo); }
+span.e-foto { display: grid; place-items: center; background: var(--tasto); font-size: var(--corpo-didascalia); color: var(--grigio); }
+.e-file .e-testa { gap: var(--spazio-2); }
+.e-file .e-testa ~ .e-testa { padding-top: var(--spazio-3); }
+.e-testa h3 { flex: 1; min-width: 0; font-size: var(--corpo-testo); font-weight: var(--peso-risalto); overflow-wrap: anywhere; }
+.e-nomi { min-width: 0; }
+.e-nomi span, .e-elenco span { display: block; overflow-wrap: anywhere; }
+.e-elenco { overflow: auto; max-height: var(--e-elenco-h); margin: 0 var(--spazio-6) var(--spazio-4); padding: 0 var(--spazio-3); border-radius: var(--campo-angolo); background: var(--tela); border: 1px solid var(--linea); -webkit-user-select: text; user-select: text; }
+.e-elenco:focus-visible { outline-offset: -3px; } /* dentro: non passa sul filo dei pulsanti */
+.e-elenco li { padding: var(--spazio-2) 0; }
+.e-elenco li + li { border-top: 1px solid var(--linea); }
+.e-elenco:empty { display: none; }
+.da { font-size: var(--corpo-didascalia); color: var(--grigio); }
+.esporta .avanzamento { flex: none; padding: var(--spazio-3) var(--spazio-6); }
+/* finestra bassa (720×480): meno aria, e le scelte si leggono tutte senza scorrere, anche sotto i semafori */
+@media (max-height: 560px) {
+  .esporta header { padding-bottom: var(--spazio-1); }
+  .esporta header .sh-t { padding-block: var(--spazio-2) 0; }
+  .esporta .sh-foot { padding-block: var(--spazio-2) var(--spazio-3); }
+  .e-scelte { padding-bottom: var(--spazio-1); }
+  .e-scelte .fld { margin-bottom: var(--spazio-1); }
+  .e-scelte .casella { min-height: var(--spazio-6); }
+  .e-cartella-blocco { margin-top: var(--spazio-2); padding-top: var(--spazio-2); }
+  .e-anteprima { margin-bottom: var(--spazio-2); }
+}
+
+/* La parete: la tela a puntini, le stampe nel «mondo» che si sposta e si scala (js/tela.js) */
+.canvas {
+  position: relative; overflow: hidden; overflow: clip; min-width: 0; min-height: 0;
+  background-color: var(--tela); background-image: var(--trama);
+  background-size: var(--puntini-passo) var(--puntini-passo);
+}
+.mondo { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.stampa { position: absolute; left: 0; top: 0; }
+.stampa:focus-visible { outline: none; }
+/* absolute: con relative WebKit dà a VoiceOver misure sbagliate della stampa (fino a 640×563 invece di 184×127) */
+.mat { position: absolute; top: 0; left: 0; width: 100%; height: 100%; padding: var(--spazio-stretto); background: var(--superficie); transform: rotate(var(--r, 0deg)); }
+/* L'ombra è un'immagine: sfumata con box-shadow, con 200 stampe in vista WebKit scende a 16-30 fotogrammi al secondo */
+.stampa .mat::before {
+  content: ""; position: absolute; inset: calc(-1 * var(--ombra-ferma-w)); pointer-events: none;
+  border: var(--ombra-ferma-w) solid transparent; border-image: var(--ombra-ferma);
+}
+.stampa.presa .mat::before { inset: calc(-1 * var(--ombra-presa-w)); border-width: var(--ombra-presa-w); border-image: var(--ombra-presa); }
+/* image-rendering: se no WebKit ricalcola ogni foto in alta qualità a ogni ridisegno (al 20% 14 fotogrammi/s invece di 60, 22/12) */
+.mat img, .mat canvas { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; background: var(--tela); image-rendering: -webkit-optimize-contrast; }
+/* Da lontano (sotto il 35%): tutte dritte, senza ombra, sfondo senza puntini (decisione 48) */
+.canvas.lontano { background-image: var(--senza-trama); }
+.lontano .mat { transform: none; }
+.mat img[hidden] { display: none; } /* si vede la copia su canvas: dipingi, in js/tela.js */
+.lontano .stampa .mat::before { display: none; }
+/* L'anello resta della stessa misura sullo schermo a ogni zoom */
+.stampa:focus-visible .mat, .stampa.segnalata .mat { box-shadow: 0 0 0 calc(var(--anello-stampa) / var(--z, 1)) var(--focus); }
+/* Scelta: contorno staccato, della stessa misura sullo schermo; si somma all'anello di fuoco */
+.stampa[aria-pressed="true"] .mat { outline: calc(var(--scelta-tratto) / var(--z, 1)) solid var(--scelta); outline-offset: calc(var(--scelta-distanza) / var(--z, 1)); }
+/* Il rettangolo di selezione, in punti dello schermo */
+.selettore { position: absolute; pointer-events: none; border: var(--selettore-tratto) solid var(--scelta); background: var(--scelta-velo); }
+
+/* Maniglie: quattro, sopra il contorno di scelta, della stessa misura sullo schermo a ogni zoom.
+   La zona che si afferra sta quasi tutta fuori, così una stampa piccola si può ancora spostare */
+.maniglie { position: absolute; left: 0; top: 0; pointer-events: none; }
+.maniglia {
+  position: absolute; pointer-events: auto;
+  width: calc(var(--maniglia-presa) / var(--z, 1)); height: calc(var(--maniglia-presa) / var(--z, 1));
+  /* dall'angolo della presa al quadratino, che ha il centro sul contorno */
+  --fuori: calc(var(--scelta-distanza) + var(--scelta-tratto) / 2);
+  --da-fuori: calc((var(--maniglia-presa) - var(--maniglia-dentro) - var(--fuori) - var(--maniglia) / 2) / var(--z, 1));
+}
+.maniglia::before {
+  content: ""; position: absolute; width: calc(var(--maniglia) / var(--z, 1)); height: calc(var(--maniglia) / var(--z, 1));
+  background: var(--superficie); border: calc(var(--maniglia-tratto) / var(--z, 1)) solid var(--scelta);
+  border-radius: calc(var(--radius-maniglia) / var(--z, 1));
+}
+.maniglia.no, .maniglia.so { right: calc(100% - var(--maniglia-dentro) / var(--z, 1)); }
+.maniglia.ne, .maniglia.se { left: calc(100% - var(--maniglia-dentro) / var(--z, 1)); }
+.maniglia.no, .maniglia.ne { bottom: calc(100% - var(--maniglia-dentro) / var(--z, 1)); }
+.maniglia.so, .maniglia.se { top: calc(100% - var(--maniglia-dentro) / var(--z, 1)); }
+.maniglia.no::before, .maniglia.so::before { left: var(--da-fuori); }
+.maniglia.ne::before, .maniglia.se::before { right: var(--da-fuori); }
+.maniglia.no::before, .maniglia.ne::before { top: var(--da-fuori); }
+.maniglia.so::before, .maniglia.se::before { bottom: var(--da-fuori); }
+.maniglia.no, .maniglia.se, .canvas[data-misura="no"], .canvas[data-misura="se"] { cursor: nwse-resize; }
+.maniglia.ne, .maniglia.so, .canvas[data-misura="ne"], .canvas[data-misura="so"] { cursor: nesw-resize; }
+/* Guide di allineamento: come il rettangolo di selezione, sottili a ogni zoom */
+.guida { position: absolute; width: var(--guida-tratto); height: var(--guida-tratto); background: var(--scelta); pointer-events: none; }
+
+/* Foto grande: copre la finestra, sul fondo scuro a puntini. I pezzi diventano scuri dai nomi di colore. */
+.grande {
+  --inchiostro: var(--buio-testo); --grigio: var(--buio-grigio); --superficie: var(--inchiostro-sopra); --velo: var(--buio-tasto-lieve);
+  --tasto: var(--buio-tasto); --tasto-sopra: var(--buio-bordo); --linea: var(--inchiostro-sopra); --focus: var(--buio-grigio); --barra: var(--buio-pannello);
+  --avviso: var(--giallo); /* il marrone degli avvisi sul buio non si vede */
+  position: fixed; inset: 0; margin: 0; padding: 0; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; color: var(--inchiostro);
+  background: var(--trama-buio) 0 0 / var(--puntini-passo) var(--puntini-passo) var(--buio);
+}
+.grande[open] { display: flex; flex-direction: column; }
+.grande:focus-visible { outline: none; }
+/* Col pieno della libreria la voce scelta sul buio si confonde col fondo della scelta. */
+.grande .choice input:checked + span { background: var(--buio-bordo); }
+/* Il tondo verde del Mac e l'anello del fuoco non si toccano. */
+.semafori .grande [data-chiudi] { margin-left: var(--spazio-2); }
+.grande .title h1 { display: flex; align-items: baseline; min-width: 0; white-space: pre; }
+.grande .stem { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.grande .end { flex: none; }
+.grande .pos { flex: none; margin-left: var(--spazio-2); color: var(--grigio); font-weight: var(--peso-testo); }
+.grande .title p { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.grande .avviso > .ic { color: var(--avviso); }
+.scorri { display: flex; flex: none; gap: var(--spazio-1); }
+.grande-corpo { flex: 1; min-height: 0; padding-top: var(--spazio-3); display: grid; grid-template-columns: minmax(0, 1fr) var(--insp-w); grid-template-rows: minmax(0, 1fr); }
+/* La foto sta nel palco alla misura e al posto che dà js/foto-grande.js, e non ne esce. */
+.palco { position: relative; overflow: hidden; margin: 0 var(--palco-margine) var(--spazio-3); min-width: 0; min-height: 0; touch-action: none; }
+.palco img { position: absolute; max-width: none; object-fit: contain; }
+.palco canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.palco.si-muove { cursor: grab; }
+.palco.presa { cursor: grabbing; }
+/* Pannello a destra, attaccato alla finestra: un filo a sinistra (decisione 60) */
+.ispettore {
+  display: flex; flex-direction: column; gap: var(--spazio-3); min-width: 0; min-height: 0; overflow: auto;
+  padding: var(--spazio-4); background: var(--barra); border-left: 1px solid var(--linea);
+}
+.grande .ispettore { margin-top: calc(-1 * var(--spazio-3)); } /* fino alla barra, sopra il margine di .grande-corpo */
+.gruppo { flex: none; }
+.riga { display: flex; gap: var(--spazio-2); padding: var(--spazio-2) 0; min-height: var(--riga-dato-h); align-items: baseline; font-size: var(--corpo-secondario); line-height: var(--interlinea-secondario); }
+.riga + .riga { border-top: 1px solid var(--linea); }
+.riga dt { flex: none; width: var(--insp-etichetta-w); color: var(--grigio); }
+.riga dd { flex: 1; min-width: 0; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
+.ispettore .hint { margin: 0; }
+.grande .ispettore .suggerimento { margin-top: auto; padding-top: var(--spazio-3); border-top: 1px solid var(--linea); }
+kbd { font: var(--peso-risalto) var(--corpo-didascalia)/1 var(--font); padding: var(--spazio-filo) var(--spazio-1); border-radius: var(--radius-piccolo); background: var(--velo); color: var(--inchiostro); }
+
+/* File trascinati sopra la finestra */
+.canvas.trascinando { background-color: var(--velo); }
+.canvas.trascinando::after {
+  content: ""; position: absolute; inset: 0; z-index: var(--livello-trascina); pointer-events: none;
+  box-shadow: inset 0 0 0 var(--scelta-tratto) var(--scelta);
+}
+.da-trascinare, .rilascia, .trascinando .da-fermo { display: none; }
+.trascinando .da-trascinare { display: inline; }
+.trascinando .drop { border-style: solid; border-color: var(--scelta); background: var(--velo-barra-tel); }
+.rilascia {
+  position: absolute; top: var(--spazio-4); left: 50%; transform: translateX(-50%); z-index: var(--livello-trascina);
+  padding: var(--spazio-2) var(--spazio-4); border-radius: var(--pillola-angolo); white-space: nowrap;
+  background: var(--inchiostro); color: var(--superficie); font-weight: var(--peso-risalto); pointer-events: none;
+}
+.trascinando .invite[hidden] ~ .rilascia { display: block; }
+.canvas:focus-visible { outline: none; } /* non è un comando: riceve il fuoco solo aprendo la parete */
+.invite { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--spazio-4); overflow: auto; }
+.drop {
+  width: min(var(--invito-w), 100%); text-align: center; padding: var(--invito-pad);
+  border: 1.5px dashed var(--bordo-controllo); border-radius: var(--scheda-angolo); background: var(--velo-area);
+}
+.drop h2 { font-size: var(--corpo-titolo-3); font-weight: var(--peso-titolo-3); line-height: var(--interlinea-titolo-3); margin-top: var(--spazio-5); }
+.drop p { color: var(--grigio); margin-top: var(--spazio-2); }
+.drop .btn { margin-top: var(--spazio-4); }
+.ghosts { position: relative; height: var(--fantasmi-h); width: var(--fantasmi-w); margin: 0 auto; }
+.ghosts .mat {
+  position: absolute; top: var(--spazio-2); width: var(--print-w); padding: var(--spazio-stretto);
+  background: var(--superficie); box-shadow: var(--ombra-stampa);
+}
+.ghosts .mat:nth-child(1) { left: 0; transform: rotate(-5deg); }
+.ghosts .mat:nth-child(2) { left: var(--fantasma-passo); top: 0; transform: rotate(1.5deg); z-index: var(--livello-sopra); }
+.ghosts .mat:nth-child(3) { left: calc(2 * var(--fantasma-passo)); transform: rotate(5deg); }
+.ghosts .slot { display: block; width: var(--photo-w); height: var(--photo-h); border: 1.5px dashed var(--bordo-controllo); background: var(--tasto); }
+
+/* Barra di stato: solo testo */
+.status {
+  display: flex; align-items: center; gap: var(--spazio-4); height: var(--status-h); flex: none; padding: 0 var(--spazio-5);
+  background: var(--barra); border-top: 1px solid var(--linea);
+  font-size: var(--corpo-didascalia); line-height: var(--interlinea-didascalia); color: var(--grigio); white-space: nowrap; min-width: 0;
+}
+.status > * { overflow: hidden; text-overflow: ellipsis; }
+.status .live { flex: 1; color: var(--inchiostro); }
+
+/* Contatore dei fotogrammi: in basso a destra, si accende da Vista › Mostra fotogrammi */
+#fotogrammi {
+  position: fixed; right: var(--spazio-3); bottom: var(--status-h); z-index: var(--livello-contatore); padding: var(--spazio-2) var(--spazio-4);
+  background: var(--inchiostro); color: var(--superficie); border-radius: var(--campo-angolo);
+  font-weight: var(--peso-risalto);
+}
+
+@media (max-width: 1099px) {
+  .title p { display: none; }
+}
+/* La finestra scende fino a 720, e sotto i 760 la libreria passa alla barra del telefono (comandi in basso, col suo
+   posto in fondo alla pagina): Parete la tiene com'è. */
+/* Fra 720 e 860 le schede da 380 lasciano una colonna sola, coi nomi fuori dalla finestra. */
+@media (max-width: 859.98px) { :root { --scheda-min: 300px; } }
+@media (max-width: 759.98px) {
+  .bar.toolbar { position: relative; top: 0; margin: 0; padding: 0 var(--spazio-3); border-bottom: 1px solid var(--linea); pointer-events: auto; }
+  .bar.toolbar::before { content: none; }
+  .bar.toolbar::after { content: none !important; }
+  .bar.toolbar > .bar-nav { flex: 1 1 auto; max-width: 100%; }
+  .bar.toolbar > .cerca { flex: 0 1 var(--larghezza-scheda); }
+  .bar.toolbar > .acts { position: static; width: auto; max-width: none; min-height: 0; margin: 0; padding: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body { padding-bottom: 0 !important; }
+  #avviso-basso { bottom: var(--spazio-3); }
+}
+/* anche pseudo-elementi e velo dei fogli */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::backdrop { transition: none !important; animation: none !important; } }
