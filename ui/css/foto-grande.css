@@ -1,0 +1,67 @@
+/* Foto grande: titolo su due righe, ambito, ingrandimento e striscia (SPEC §17). Il fondo scuro e il resto
+   stanno in parete.css; qui sotto le misure nuove. */
+:root {
+  --riga-piccola: 16px;
+  --percento-w: 36px;
+  --striscia-foto-h: 64px;
+  --striscia-foto-min: 40px;
+  --striscia-foto-max: 144px;
+  --striscia-gruppo-min: 96px;   /* sotto, del nome del riquadro non si legge nulla */
+  --striscia-nome-max: 280px;
+  --striscia-respiro: 6px;       /* attorno alle miniature: filo di scelta e anello di fuoco */
+}
+
+.grande { color-scheme: dark; }
+.grande .title { flex-direction: column; align-items: stretch; justify-content: center; gap: 0; }
+.grande .title p { display: block; line-height: var(--riga-piccola); white-space: nowrap; }
+
+/* Ambito: .choice. Ingrandimento: .btn con aria-pressed */
+.ambito { flex: none; flex-wrap: nowrap; }
+.ambito span { white-space: nowrap; }
+
+.ingrandimento { display: flex; flex: none; align-items: center; gap: var(--spazio-2); margin-inline: var(--spazio-2); }
+.ingrandimento [data-percento] { min-width: var(--percento-w); text-align: right; font-size: var(--corpo-didascalia); color: var(--grigio); }
+/* Al 100% lo dice il pulsante; il posto resta, così nulla si sposta. */
+.ingrandimento:has([aria-pressed="true"]) [data-percento] { visibility: hidden; }
+/* In cima alla foto, sotto i comandi: comparendo non sposta nulla. Vuota resta nell'albero, così VoiceOver la dice. */
+.attesa { grid-area: 1 / 1; place-self: start end; position: relative; margin: var(--spazio-3) calc(var(--palco-margine) + var(--spazio-3)); white-space: nowrap; pointer-events: none; background: var(--barra); } /* pieno: sta sopra la foto */
+.attesa:empty { min-height: 0; padding: 0; border: 0; background: none; }
+
+.grande-corpo { grid-template-rows: minmax(0, 1fr) auto; }
+.grande-corpo .palco { grid-area: 1 / 1; }
+.grande-corpo .ispettore { grid-area: 1 / 2 / 3; }
+
+/* La striscia: foto intere, alte uguali, nell'ordine dell'ambito; attaccata alla finestra, con un filo sopra */
+.striscia {
+  grid-area: 2 / 1; display: flex; gap: var(--spazio-6); min-width: 0; overflow: auto hidden;
+  padding: var(--striscia-respiro) var(--spazio-3); background: var(--barra); border-top: 1px solid var(--linea); scrollbar-width: thin;
+  /* alta uguale con e senza i nomi: cambiando ambito la foto non cambia misura */
+  align-items: flex-end; min-height: calc(var(--striscia-foto-h) + var(--riga-piccola) + var(--spazio-1) + 2 * var(--striscia-respiro) + 1px);
+}
+.blocco { display: flex; flex-direction: column; gap: var(--spazio-1); flex: none; }
+.blocco[role="group"] { min-width: var(--striscia-gruppo-min); }
+/* Largo quanto il gruppo senza allargarlo; il nome segue mentre il gruppo scorre. */
+.nome-gruppo { width: 0; min-width: 100%; font-size: var(--corpo-didascalia); line-height: var(--riga-piccola); color: var(--grigio); }
+.nome-gruppo > span {
+  position: sticky; left: 0; display: inline-flex; align-items: center; gap: var(--spazio-controllo); max-width: min(100%, var(--striscia-nome-max));
+}
+.nome-gruppo .nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fila { display: flex; gap: var(--spazio-2); }
+.fila button {
+  flex: none; height: var(--striscia-foto-h); padding: 0; border: 0; border-radius: var(--radius-piccolo); background: var(--tasto);
+  width: clamp(var(--striscia-foto-min), calc(var(--striscia-foto-h) * var(--ar, 1.5)), var(--striscia-foto-max));
+}
+.fila img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.fila button[aria-current] { box-shadow: 0 0 0 var(--scelta-tratto) var(--scelta); }
+.fila button:focus-visible { outline-offset: 3px; } /* fuori dal filo di scelta: si sommano */
+
+/* Finestra stretta: meno aria nella barra, così il nome del file sta intero */
+@media (max-width: 899px) {
+  .grande .toolbar { gap: var(--spazio-1); }
+  .ingrandimento { margin-inline: 0; }
+}
+
+/* All'altezza minima (720×480) la striscia si abbassa */
+@media (max-height: 599px) {
+  :root { --striscia-foto-h: 44px; }
+}

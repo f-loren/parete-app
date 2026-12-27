@@ -1,0 +1,31 @@
+# Prove a ogni push, su Linux (1 minuto contato = 1). La costruzione per Mac è in app.yml.
+name: Prove
+on:
+  push:
+permissions:
+  contents: read
+jobs:
+  prove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: npm ci
+      - name: Logica della pagina
+        run: npm run prova:ui
+      - name: Motore
+        run: |
+          test -z "$(gofmt -l motore app ui)" || { gofmt -d motore app ui; exit 1; }
+          go vet ./...
+          go test -race ./...
+      - name: Pagina in WebKit
+        run: |
+          npx playwright install --with-deps webkit
+          npm run prova:pagina

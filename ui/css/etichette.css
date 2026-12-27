@@ -1,0 +1,112 @@
+/* Etichette, parole, filtro, foto mancanti e file .parete (tappe 6 e 8). Pezzi e misure in pindot/ e parete.css;
+   qui sotto quelle nuove. */
+:root {
+  /* i sei colori delle etichette: più vivi delle tinte dei riquadri, e sempre col nome accanto */
+  --etichetta-1: #ee4b40;
+  --etichetta-2: #f58a07;
+  --etichetta-3: #e2b100;
+  --etichetta-4: #2e9e4f;
+  --etichetta-5: #4a6cf0;
+  --etichetta-6: #b14fd0;
+  --etichetta-pallino: 8px;
+  --etichetta-h: 20px;
+  --etichetta-margine: 8px;
+  --segno: rgba(28, 27, 25, .82); /* il tondo scuro di una foto che non si trova */
+  --segno-misura: 22px;
+  --segno-piccolo: 14px;
+  --attenuata: .28;
+  --filtro-w: 300px;
+  --filtro-nome-max: 140px;
+  --ombra-filo: 0 0 0 1px rgba(28, 27, 25, .1); /* senza sfumatura: con tante stampe costa poco */
+}
+[data-etichetta="1"] { --etichetta: var(--etichetta-1); }
+[data-etichetta="2"] { --etichetta: var(--etichetta-2); }
+[data-etichetta="3"] { --etichetta: var(--etichetta-3); }
+[data-etichetta="4"] { --etichetta: var(--etichetta-4); }
+[data-etichetta="5"] { --etichetta: var(--etichetta-5); }
+[data-etichetta="6"] { --etichetta: var(--etichetta-6); }
+.pallino-etichetta { flex: none; width: var(--etichetta-pallino); height: var(--etichetta-pallino); border-radius: 50%; background: var(--etichetta); }
+.capsula-nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conto { flex: none; margin-left: auto; font-size: var(--corpo-didascalia); color: var(--grigio); }
+
+/* La capsula bianca, con pallino e nome. Sulla stampa sta in basso a destra, della stessa misura sullo
+   schermo a ogni zoom (decisione 42) e mai più larga della stampa. */
+.capsula, .chip-stampa {
+  display: inline-flex; align-items: center; gap: var(--spazio-1); height: var(--etichetta-h); max-width: 100%;
+  padding: 0 var(--spazio-2) 0 var(--spazio-controllo); border-radius: var(--radius-piccolo); background: var(--superficie); color: var(--inchiostro);
+  font-size: var(--corpo-didascalia); line-height: var(--etichetta-h); box-shadow: var(--ombra-filo);
+}
+.chip-stampa {
+  position: absolute; right: var(--spazio-1); bottom: var(--spazio-1); pointer-events: none; padding: 0 var(--spazio-controllo);
+  max-width: calc(100% * var(--z, 1) - var(--etichetta-margine));
+  transform: scale(calc(1 / var(--z, 1))); transform-origin: 100% 100%;
+}
+/* Sotto il 50% di zoom resta il pallino: nella stampa il nome non ci sta. (--z è lo zoom: sotto .5 la larghezza va a 0) */
+.chip-stampa .capsula-nome { max-width: calc((var(--z, 1) - .5) * 100000px); }
+
+/* Filtrata: le altre si attenuano. Chi ha il fuoco resta chiara, se no l'anello non si vede */
+/* shortcut: opacità stampa per stampa, velocità con 500 attenuate non misurata sul Mac; se scatta, togliere l'ombra alle attenuate */
+.canvas.filtrata .stampa:not(.resta):not(:focus-visible) { opacity: var(--attenuata); }
+
+/* Il segno di una foto che non si trova: in alto a destra */
+.segno-manca {
+  position: absolute; right: var(--etichetta-margine); top: var(--etichetta-margine); width: var(--segno-misura); height: var(--segno-misura);
+  display: grid; place-items: center; border-radius: 50%; background: var(--segno); color: var(--superficie); box-shadow: 0 0 0 1.5px var(--superficie);
+  transform: scale(calc(1 / var(--z, 1))); transform-origin: 100% 0; pointer-events: none;
+}
+.segno-manca .ic { width: var(--segno-piccolo); height: var(--segno-piccolo); stroke-width: var(--icona-piccola-tratto); }
+.lontano .segno-manca { width: var(--segno-piccolo); height: var(--segno-piccolo); }
+.lontano .segno-manca .ic { width: var(--etichetta-pallino); height: var(--etichetta-pallino); }
+.non-trovato { font-weight: var(--peso-risalto); color: var(--avviso); }
+
+/* I sei colori a pulsanti (.btn con aria-pressed), nel pannello e nel filtro */
+.griglia-etichette { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spazio-1); }
+.griglia-etichette .tasto-etichetta { justify-content: flex-start; min-width: 0; background: var(--superficie); box-shadow: inset 0 0 0 1px var(--linea); }
+.griglia-etichette .tasto-etichetta:not(:disabled):hover { background: var(--velo); }
+.griglia-etichette .tasto-etichetta[aria-pressed="true"] { background: var(--superficie); box-shadow: inset 0 0 0 2px var(--inchiostro); color: var(--inchiostro); font-weight: var(--peso-risalto); }
+/* «in parte»: il contorno sottile del campo, fra spento e acceso */
+.tasto-etichetta[aria-pressed="mixed"] { background: var(--superficie); box-shadow: inset 0 0 0 1.5px var(--bordo-controllo); }
+
+.blocco-etichette { display: flex; flex-direction: column; gap: var(--spazio-2); }
+.blocco-etichette .fld-l { padding: 0; }
+.testa-etichette { display: flex; align-items: center; justify-content: space-between; gap: var(--spazio-2); }
+.testa-etichette .link { min-height: var(--interlinea-testo); font-size: var(--corpo-secondario); } /* grande come «Etichetta» */
+.foto-parole { display: flex; flex-wrap: wrap; gap: var(--spazio-1); }
+.parola { overflow-wrap: anywhere; }
+.ispettore dd .parola { margin: 0 var(--spazio-1) var(--spazio-1) 0; }
+.grande .capsula, .grande .parola { background: var(--tasto); box-shadow: none; } /* il pannello è già scuro */
+.nomi-etichette { display: flex; flex-direction: column; gap: var(--spazio-1); }
+.nomi-etichette label { display: flex; align-items: center; gap: var(--spazio-2); }
+.nomi-etichette .inp { flex: 1; }
+
+/* Il filtro nella barra: il pulsante, col filtro attivo il suo nome e la ×; il resto sta nel riquadro sotto */
+.filtro { display: flex; align-items: center; flex: none; gap: var(--spazio-1); }
+.filtro .filtro-nome { max-width: var(--filtro-nome-max); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.filtro.attivo .ic-filtro, .filtro:not(.attivo) .filtro-freccia { display: none; }
+.filtro-togli { appearance: none; border: 0; padding: 0; background: none; } /* .tendina-x nasce su un collegamento: qui è un pulsante */
+/* Il riquadro del filtro ha la superficie di .menu (.riquadro sulla parete è già il riquadro di Parete) */
+.filtro-foglio { top: var(--spazio-2); width: min(var(--filtro-w), 100%); max-width: 100%; max-height: calc(100% - var(--spazio-4)); gap: var(--spazio-3); padding: var(--spazio-4); border: 1px solid var(--linea); }
+.filtro-sez { display: flex; flex-direction: column; gap: var(--spazio-2); }
+.filtro-sez + .filtro-sez { padding-top: var(--spazio-3); border-top: 1px solid var(--linea); }
+.filtro-sez [data-simili] { width: 100%; justify-content: center; }
+.filtro-foglio .fld-l { padding: 0; }
+.filtro-foglio [role="option"] { cursor: pointer; }
+/* il fuoco resta nel campo: la voce scorsa con le frecce porta lei l'anello */
+.filtro-foglio [role="option"][aria-selected="true"] { background: var(--velo); outline: 3px solid var(--focus); outline-offset: -3px; }
+.filtro-niente, .filtro-vuoto { margin: 0; }
+
+/* «Ritrova cartella» lascia il posto all'esito di un rilascio */
+.esito:not([hidden]) ~ .mancanti { visibility: hidden; }
+
+@media (max-width: 1099px) {
+  #sfoglia span, .grande .toolbar [data-chiudi] span { display: none; }
+}
+
+/* La finestra stretta: il filtro spento resta l'icona; col filtro attivo anche «Aggiungi foto», così il nome
+   della parete ha posto */
+@media (max-width: 899px) {
+  :root { --avanzamento-w: 60px; }
+  .filtro:not(.attivo) .filtro-nome { display: none; }
+  .filtro .filtro-nome { max-width: calc(var(--filtro-nome-max) / 2); }
+  .toolbar:has(.filtro.attivo) #aggiungi span { display: none; }
+}

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key>
+  <string>Parete</string>
+  <key>CFBundleDisplayName</key>
+  <string>Parete</string>
+  <key>CFBundleExecutable</key>
+  <string>parete</string>
+  <key>CFBundleIdentifier</key>
+  <string>io.github.f-loren.parete</string>
+  <key>CFBundleIconFile</key>
+  <string>icon.icns</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleInfoDictionaryVersion</key>
+  <string>6.0</string>
+  <key>CFBundleShortVersionString</key>
+  <string>0.2.6</string>
+  <key>CFBundleVersion</key>
+  <string>0.2.6</string>
+  <key>LSMinimumSystemVersion</key>
+  <string>13.0</string>
+  <key>LSApplicationCategoryType</key>
+  <string>public.app-category.photography</string>
+  <key>NSHighResolutionCapable</key>
+  <true/>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>it</string>
+  <key>CFBundleLocalizations</key>
+  <array><string>it</string></array>
+  <key>NSRemovableVolumesUsageDescription</key>
+  <string>Parete legge le foto che scegli sui dischi esterni.</string>
+  <key>NSDesktopFolderUsageDescription</key>
+  <string>Parete legge le foto che scegli sulla Scrivania.</string>
+  <key>NSDocumentsFolderUsageDescription</key>
+  <string>Parete legge le foto che scegli in Documenti.</string>
+  <key>NSDownloadsFolderUsageDescription</key>
+  <string>Parete legge le foto che scegli in Download.</string>
+</dict>
+</plist>
