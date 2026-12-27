@@ -1,0 +1,48 @@
+# Costruisce Parete.app su un Mac di GitHub e la consegna come zip.
+# Parte solo a mano.
+name: App per Mac
+on:
+  workflow_dispatch:
+    inputs:
+      tappa:
+        description: Numero della tappa, nel titolo della finestra; vuoto per una versione finita
+        required: false
+        default: ""
+permissions:
+  contents: read
+jobs:
+  go:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      TAPPA: ${{ inputs.tappa }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # costruisci.sh controlla la tappa, fa le prove (anche quelle sul Mac) e lo zip.
+      - run: app/costruisci.sh "$TAPPA"
+      # parete.json è ciò che l'app installata legge per aggiornarsi: solo per una versione finita.
+      - name: Firma
+        if: env.TAPPA == ''
+        env:
+          PARETE_CHIAVE: ${{ secrets.PARETE_CHIAVE }}
+        run: |
+          if [ -z "$PARETE_CHIAVE" ]; then
+            echo "::warning::Manca il segreto PARETE_CHIAVE: niente parete.json, l'app non può aggiornarsi a questa versione."
+          else
+            versione=$(plutil -extract CFBundleShortVersionString raw app/Info.plist)
+            go run ./app/firma -zip costruita/Parete.zip -versione "$versione" \
+              -base https://github.com/f-loren/parete-app/releases/download -uscita costruita/parete.json
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Parete
+          path: |
+            costruita/Parete*.zip
+            costruita/parete.json
+          if-no-files-found: error
