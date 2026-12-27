@@ -283,10 +283,11 @@ func TestIRestiVecchiSiTolgonoINuoviNo(t *testing.T) {
 	dir := t.TempDir()
 	vecchio := time.Now().Add(-61 * time.Minute)
 	for nome, quando := range map[string]time.Time{
-		"wails-update-1": vecchio, "Parete.app.bak": vecchio, "Altra.app.bak": vecchio, "Parete.app": vecchio,
-		"wails-update-2": time.Now().Add(-59 * time.Minute),
+		"wails-update-1/Parete.app": vecchio, "wails-update-2/Parete.app": time.Now().Add(-59 * time.Minute),
+		"wails-update-3/Altra.app": vecchio, "Parete.app.bak": vecchio, "Parete.app": vecchio,
 	} {
-		os.Mkdir(filepath.Join(dir, nome), 0o755)
+		os.MkdirAll(filepath.Join(dir, nome), 0o755)
+		nome, _, _ = strings.Cut(nome, "/")
 		os.Chtimes(filepath.Join(dir, nome), quando, quando)
 	}
 	pulisci(dir, "Parete.app")
@@ -294,7 +295,7 @@ func TestIRestiVecchiSiTolgonoINuoviNo(t *testing.T) {
 	for i := range restano {
 		restano[i] = filepath.Base(restano[i])
 	}
-	if !slices.Equal(restano, []string{"Altra.app.bak", "Parete.app", "wails-update-2"}) {
+	if !slices.Equal(restano, []string{"Parete.app", "Parete.app.bak", "wails-update-2", "wails-update-3"}) {
 		t.Fatal(restano)
 	}
 }

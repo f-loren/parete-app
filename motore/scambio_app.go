@@ -51,6 +51,8 @@ func (a *App) importaParete() error {
 }
 
 func (a *App) ricevi(file string) {
+	a.scambi.RLock() // dalla lettura: un'uscita per aggiornare la aspetta
+	defer a.scambi.RUnlock()
 	p, err := leggi(file)
 	var omonima *int64
 	if err == nil {
@@ -74,16 +76,16 @@ func (a *App) importaConferma(scelta string) error {
 		return Errore("Non c'è niente da importare.")
 	}
 	if scelta != "annulla" {
+		a.scambi.RLock()
+		defer a.scambi.RUnlock()
 		a.entraParete(p, scelta == "sostituisci")
 	}
 	return nil
 }
 
 // entraParete: il database si tiene solo per la transazione, i dischi si guardano prima e le copie si
-// scrivono dopo.
+// scrivono dopo. Chi chiama tiene a.scambi.
 func (a *App) entraParete(p *pacco, sostituisci bool) {
-	a.scambi.RLock()
-	defer a.scambi.RUnlock()
 	fatta, err := con(a, func(d *Db) (importata, error) {
 		note, err := d.giaNote(p.foto)
 		if err != nil {

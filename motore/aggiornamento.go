@@ -63,7 +63,7 @@ func (a *App) installaVersione() error {
 }
 
 // copiaPareti: prima di cambiare versione, il file delle pareti com'è va in
-// copie/pareti-<versione che si lascia>.sqlite.
+// copie/pareti-<versione che si lascia>.sqlite, o -non-aperto.sqlite se non si apriva.
 func (a *App) copiaPareti() error {
 	cartella := filepath.Join(a.cartelle.Dati, "copie")
 	file := filepath.Join(cartella, "pareti-"+a.sistema.Versione()+".sqlite")
@@ -79,6 +79,8 @@ func (a *App) copiaPareti() error {
 	if a.guasto == nil {
 		err = a.db.copia(parziale)
 	} else {
+		// Con un altro nome: non prende il posto di una copia buona.
+		file = filepath.Join(cartella, "pareti-"+a.sistema.Versione()+"-non-aperto.sqlite")
 		// Non si apre, forse perché viene da una versione più nuova: aggiornare è il rimedio, e si copia
 		// il file com'è.
 		err = Copia(filepath.Join(a.cartelle.Dati, "pareti.sqlite"), parziale)

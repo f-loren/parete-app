@@ -133,10 +133,16 @@ func TestConUnFileDiUnaVersionePiuNuovaSiInstallaLoStesso(t *testing.T) {
 	p := nuovaProva(t)
 	ok(t, os.WriteFile(filepath.Join(p.app.cartelle.Dati, "pareti.sqlite"), []byte("di domani"), 0o600))
 	p.app.guasto = piuNuova
+	buona := filepath.Join(p.app.cartelle.Dati, "copie", "pareti-0.2.6.sqlite")
+	ok(t, os.MkdirAll(filepath.Dir(buona), 0o755))
+	ok(t, os.WriteFile(buona, []byte("buona"), 0o600))
 	uguali(t, p.va("installa_versione", ""), "null")
-	copiato, err := os.ReadFile(filepath.Join(p.app.cartelle.Dati, "copie", "pareti-0.2.6.sqlite"))
+	copiato, err := os.ReadFile(filepath.Join(p.app.cartelle.Dati, "copie", "pareti-0.2.6-non-aperto.sqlite"))
 	ok(t, err)
 	uguali(t, string(copiato), "di domani")
+	copiato, err = os.ReadFile(buona)
+	ok(t, err)
+	uguali(t, string(copiato), "buona")
 	p.escePerAggiornare(t)
 }
 

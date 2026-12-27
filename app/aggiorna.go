@@ -17,6 +17,7 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"syscall"
 	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/updater"
@@ -151,7 +152,8 @@ func (g *aggiornamenti) scarica(avanza func(int)) error {
 	defer g.avanza.Store(nil)
 	g.fonte.scaricata.Store(false)
 	err := g.u.DownloadAndInstall(ctx)
-	if err != nil && g.fonte.scaricata.Load() {
+	// Col disco pieno la versione non è guasta.
+	if err != nil && g.fonte.scaricata.Load() && !errors.Is(err, syscall.ENOSPC) {
 		return fmt.Errorf("%w %w", motore.VersioneNonValida, err)
 	}
 	if err != nil {
@@ -162,7 +164,9 @@ func (g *aggiornamenti) scarica(avanza func(int)) error {
 	if dentro := versioneDi(g.u.DownloadedPath()); dentro != g.trovata {
 		return fmt.Errorf("%w annunciata %q, arrivata %q", motore.VersioneNonValida, g.trovata, dentro)
 	}
-	return nil
+	// Di nuovo: lo scaricamento può durare minuti.
+	_, err = os.Stat(g.binario)
+	return err
 }
 
 var numeroNelPlist = regexp.MustCompile(`<key>CFBundleShortVersionString</key>\s*<string>([^<]*)</string>`)
@@ -206,11 +210,15 @@ func (g *aggiornamenti) riavvia() error {
 	return err
 }
 
-// pulisci toglie da cartella ciò che un aggiornamento finito male ha lasciato accanto all'app. Solo se ha
-// più di un'ora: prima può essere di un aiutante al lavoro, anche di un'altra app.
+// pulisci toglie da cartella la versione scaricata da un aggiornamento finito male. Solo se dentro c'è
+// quest'app (le altre app fatte con Wails usano lo stesso nome) e ha più di un'ora: prima può essere di un
+// aiutante al lavoro. Il «.bak» resta: può essere una copia fatta a mano, e l'aiutante lo sostituisce.
 func pulisci(cartella, app string) {
 	resti, _ := filepath.Glob(filepath.Join(cartella, "wails-update-*"))
-	for _, resto := range append(resti, filepath.Join(cartella, app+".bak")) {
+	for _, resto := range resti {
+		if _, err := os.Stat(filepath.Join(resto, app)); err != nil {
+			continue
+		}
 		if info, err := os.Stat(resto); err == nil && time.Since(info.ModTime()) > time.Hour {
 			os.RemoveAll(resto)
 		}
