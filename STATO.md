@@ -5,7 +5,8 @@ Aggiornato il 27/12/2026.
 ## Consegna 2026-12-27, 0.2.6
 - Stato: primo contenuto di questo repository. Versioni nuove cercate e installate dalle «Informazioni» (75, SPEC §19); il resto è uguale alla 0.2.5.
 - Provato su un Mac con dati separati, da questa versione a una finta 0.2.7: ricerca, scaricamento anche lento, riapertura una volta sola con gli stessi dati, uscita a metà, rete assente, firma sbagliata, app spostata.
-- Non provato: la riapertura col comando vero di macOS (`open -n`), sostituito nella prova; un aggiornamento da una Release vera.
+- Provata anche l'app costruita e firmata da GitHub e la riapertura col vero `open -n`.
+- Non provato: un aggiornamento da una Release vera.
 - Proposte aperte (difetti lasciati):
   - la pagina cade se uno strumento di automazione scrive nel nome di un riquadro attraverso l'accessibilità (2 su 2, mai coi tasti veri); torna all'elenco, dati uguali. Viene da WebKit. Non si sa se succede con VoiceOver
   - nell'elenco delle pareti l'avviso in alto copre la parte alta delle prime schede finché non si chiude
@@ -36,6 +37,7 @@ Aggiornato il 27/12/2026.
 - La parte Mac (`app/*_darwin*`) da Linux non si compila: la prova `app.yml`, o `app/costruisci.sh` su un Mac.
 - `app.yml` si lancia a mano da `main`; per provare un ramo: `gh api -X POST repos/f-loren/parete-app/actions/workflows/app.yml/dispatches -f ref=<ramo> -f 'inputs[tappa]=1'`.
 - Aggiornando `modernc.org/sqlite` si riprova un COMMIT fallito a database occupato: i salvataggi dopo devono riuscire (oggi lo garantisce la 1.64.0).
+- Una copia di riserva accanto all'app non si chiama `Parete.app.bak`: l'aggiornamento usa quel nome e poi la toglie.
 - `test/pagina/comune.mjs` aspetta che la pagina riceva davvero clic e rilascio: Playwright risponde prima.
 - `aperta.dati` resta sempre lo stesso oggetto (lo tengono i rilasci in corso e le scritture): Annulla ci riversa dentro la copia. Chi cambia la parete chiama `aperta.storia.segna(dati)` e poi `cambiata()`.
 - **Dati vecchi**: la 0.1 non apre più i dati della 0.2 (database alla versione 4). Prima di installare su un altro Mac si copiano.
