@@ -7,9 +7,12 @@ Aggiornato il 29/12/2026.
 - Cambia alla vista solo questo: comandi del pannello a destra in riga, senza fondo e con l'icona (78); icona di «Filtra» (`list-filter` della libreria) e «Non trovato» in rosa invece che marrone.
 - Tolto dall'app: la forma del ⋯ sulle schede e il simbolo del filtro, la griglia `.comandi` (la libreria ora usa quel nome per i comandi in riga).
 - Provato: stili di ogni elemento in 46 schermate, prima e dopo (1280×800 e 720×480, Chromium), uguali salvo le tre cose sopra.
+- Provata su un Mac l'app costruita da GitHub, con dati separati: comandi in riga (fondo al passaggio, fuoco, spenti), ⋯ tondo, ricerca, Filtra, esportazione vera, foto grande, foto mancante, 720×480, uscita e riapertura con dati uguali.
+- Non provato: premere «Ritrova cartella» e «Sposta in riquadro…» nell'app costruita.
 - Proposte aperte (difetti lasciati):
   - la pagina cade se uno strumento di automazione scrive nel nome di un riquadro attraverso l'accessibilità (2 su 2, mai coi tasti veri); torna all'elenco, dati uguali. Viene da WebKit. Non si sa se succede con VoiceOver
-  - nell'elenco delle pareti l'avviso in alto copre la parte alta delle prime schede finché non si chiude
+  - nell'elenco delle pareti l'avviso in alto copre la parte alta delle prime schede finché non si chiude; lo stesso sulla parete
+  - scrivendo il nome della parete, l'anello del fuoco tocca il pulsante verde della finestra
 - Prossimo passo: pubblicare la 0.2.7 (`CLAUDE.md`, «Pubblicare una versione»); più avanti la 0.3 (server)
 
 ## Non provato
