@@ -1,6 +1,6 @@
 ---
 name: Parete
-description: Una tela calda dove le foto stanno come stampe, raccolte in riquadri colorati che diventano serie numerate. Barra e pannello fermi ai bordi; ombra solo sotto le stampe.
+description: Una tela calda dove le foto stanno come stampe, raccolte in riquadri colorati che diventano serie numerate. Barra, pannello e stato staccati e traslucidi, con le stampe che passano sotto.
 colors:
   label: "#1c1b19"
   secondary: "#575652"
@@ -84,8 +84,8 @@ components:
     height: "32px"
     padding: "4px 12px"
   panel:
-    backgroundColor: "{colors.barra}"
-    rounded: "0"
+    backgroundColor: "rgba(255, 255, 255, .76)"
+    rounded: "20px"
   card:
     backgroundColor: "{colors.window}"
     rounded: "{rounded.card}"
@@ -104,17 +104,17 @@ components:
 
 # Design System: Parete
 
-<!-- Decisioni 60-63 (23/12), «Tela ferma». Colori e carattere restano della decisione 49. -->
+<!-- Decisioni 60-63 (23/12), «Tela ferma», e 79 (29/12), «Vetro». Colori e carattere restano della decisione 49. -->
 
 ## PindotUI
 
-Pezzi, colori, carattere, angoli, ombre e misure dei comandi vengono dalla libreria PindotUI (`ui/pindot/`, versione in `ui/pindot/VERSIONE`, classe `compatta`): non si ritoccano qui, si aggiornano ricopiandola. Dove questo file (testo o intestazione) dà per un pezzo un colore, un angolo, un'ombra o un'altezza diversi, vale la libreria. Restano di Parete, nei fogli di `ui/css/`: tela, stampe, riquadri, scelta azzurra, barra (52px, color barra), pannello, finestra Esporta (720px). Rifiniture della 0.2.4 (decisione 74): anteprima e miniature con cornice sottile `linea`, etichette chiare con bordo sottile, sezioni separate da fili in Filtro/Esporta/ispettore, finestre sotto la barra dei semafori nell'app Mac.
+Pezzi, colori, carattere, angoli, ombre e misure dei comandi vengono dalla libreria PindotUI (`ui/pindot/`, versione in `ui/pindot/VERSIONE`, classe `compatta`): non si ritoccano qui, si aggiornano ricopiandola. Dove questo file (testo o intestazione) dà per un pezzo un colore, un angolo, un'ombra o un'altezza diversi, vale la libreria. Restano di Parete, nei fogli di `ui/css/`: tela, stampe, riquadri, scelta azzurra, barra (52px), pannello, i pannelli di «Vetro», finestra Esporta (720px). Rifiniture della 0.2.4 (decisione 74): miniature con cornice sottile `linea`, sezioni separate da fili in Filtro/Esporta/ispettore, finestre sotto la barra dei semafori nell'app Mac.
 
 ## Overview
 
 **Creative North Star: "Il tavolo delle stampe"**
 
-Una tela calda a puntini che prende tutta la finestra; sopra, stampe con la cornice bianca, appena storte, raccolte in riquadri colorati. La barra in alto e il pannello a destra sono fermi ai bordi della finestra, separati da un filo. Un carattere (Jost), un inchiostro quasi nero, grigi caldi, un solo giallo: il colore vivo sta nelle foto e nei riquadri.
+Una tela calda a puntini che prende tutta la finestra; sopra, stampe con la cornice bianca, appena storte, raccolte in riquadri colorati. Sulla parete la barra in alto, il pannello a destra e la barra di stato galleggiano staccati dai bordi, traslucidi: le stampe passano sotto e si vedono sfocate. Un carattere (Jost), un inchiostro quasi nero, grigi caldi, un solo giallo: il colore vivo sta nelle foto e nei riquadri.
 
 L'ordine della serie si vede sulla stampa stessa: un'etichetta quadrata col numero, nel colore del riquadro, nell'angolo in alto a sinistra; da lontano si nasconde (62). Dentro un riquadro le stampe stanno in posti fissi e invisibili; fuori sono sparse e senza numero.
 
@@ -122,7 +122,7 @@ Rifiutati: il cartellino con numero grande e nomi sotto la foto (aspetto A), qua
 
 **Key Characteristics:**
 - Tela `#f7f5f0` con puntini da 1px ogni 24px.
-- Barra e pannello pieni e fermi, un filo di 1px al posto dell'ombra: niente sfocature. L'ombra è delle stampe e di ciò che si apre sopra (menu, avvisi, fogli).
+- Barra (due pillole), pannello e stato di vetro: la sfocatura sta solo lì, mai su ciò che si muove con la tela. Ombra forte sotto le stampe e sotto ciò che si apre sopra (menu, avvisi, fogli), lieve attorno al vetro.
 - Riquadri a fondo colorato, senza bordo; stampe con cornice di 5px, ombra, leggera rotazione.
 - Scelta, maniglie e guide in azzurro chiaro, fuoco in grigio; un solo comando giallo per schermata.
 - Movimento solo dove spiega l'ordine.
@@ -147,7 +147,8 @@ Neutri caldi, un giallo, due tinte per riquadro.
 
 ### Neutral
 - **Tela** (#f7f5f0), **puntini** (#ddd9ce), **superficie** (#ffffff).
-- **Barra** (#fbfaf7): barra in alto, pannello, barra di stato.
+- **Barra** (#fbfaf7): barra in alto e barra di stato nell'elenco.
+- **Vetro** (superficie al 76%, decisione 79): pillole della barra, pannello e stato sulla parete.
 - **Velo** (#efede7): voce corrente, gruppi, fondo mentre si trascinano file. **Tasto** (#ece9e1): comando secondario, foto che manca.
 - **Grigio** (#575652): testo secondario (6,7:1 sulla tela). **Linea** (#dedad0): separatori. **Bordo** (#8c8a82): tratteggio dell'invito (3,2:1).
 - **Errore** (#b3261e): icona dell'avviso d'errore, «Elimina». **Avviso** (#9a5b00): icona quando la foto grande non si legge. **Mancante** (la scritta della tinta rosa di PindotUI): «Non trovato» nel pannello.
@@ -171,10 +172,10 @@ I corpi sono quelli compatti della libreria (`--corpo-*`, testo 15px). Testo 350
 
 ## Layout
 
-- **Finestra:** la barra (52px, col posto per i semafori del Mac a sinistra: 84px), poi il contenuto e la barra di stato (28px). Nessuna barra laterale.
-- **La parete** sta nella sua zona della griglia: puntatore, bordi di scorrimento, ⌘0, rilascio e «porta in vista» contano solo quella. La finestra ha gli stessi puntini; le stampe si fermano ai fili della barra e del pannello.
+- **Finestra:** la barra (52px, col posto per i semafori del Mac a sinistra: 84px), poi il contenuto e la barra di stato (28px). Nessuna barra laterale. Sulla parete le pillole della barra sono alte 40px, centrate a 26px dall'alto, a 8px dai lati, dove stanno i semafori.
+- **La parete** sta nella sua zona della griglia: puntatore, bordi di scorrimento, ⌘0, rilascio e «porta in vista» contano solo quella. La finestra ha gli stessi puntini. La tela ha un bordo trasparente largo quanto barra, pannello e stato, con margini negativi uguali: le stampe ci passano sotto, i conti restano sulla zona libera.
 - **Puntini:** un'immagine (`ui/img/puntino.png`), mai un gradiente e mai «none» sulla tela, perché Safari rallenta. Sotto il 35% di zoom spariscono, anche attorno.
-- **Pannello a destra:** 272px, dal filo della barra a quello di stato.
+- **Pannello a destra:** 288px, a 8px dal bordo, sotto la barra; alto quanto il contenuto, al massimo tutta l'altezza libera, poi scorre. Senza pannello la tela arriva al bordo.
 - **Sotto i 1100px:** sottotitolo nascosto, ricerca 200px, Sfoglia e Torna alla parete con la sola icona. Tutto ci sta fino a 720×480, la finestra minima.
 - **Posti fissi nel riquadro:** stampa media 142×98, spazio 24px in orizzontale e 30px in verticale, testa 48px. Tre misure: piccole 0,75, medie 1, grandi 1,3. Le colonne seguono la larghezza, senza massimo.
 - **Distanza fra riquadri e sparse:** chi intralcia si sposta di quanto basta più 20px.
@@ -184,23 +185,25 @@ I corpi sono quelli compatti della libreria (`--corpo-*`, testo 15px). Testo 350
 
 Ombre di schede, menu, avvisi e fogli: della libreria, senza sfocature sulla tela. Solo di Parete: **stampa ferma** (`0 1px 2px rgba(0,0,0,.2), 0 5px 12px rgba(0,0,0,.08)`) e **presa** (`0 2px 4px rgba(0,0,0,.2), 0 14px 28px rgba(0,0,0,.18)`), immagini (`ombra.png`, `ombra-presa.png`). I riquadri non hanno ombra.
 
+**Vetro** (79): superficie con 24% di trasparenza (`--vetro`, una variabile sola), `blur(24px) saturate(1.5)`, filo chiaro all'interno e ombra larga e lieve. Al passaggio e nei segmenti i fondi sono veli trasparenti dell'inchiostro. Con «Riduci trasparenza», «Aumenta contrasto» o i colori forzati: fondo pieno, senza sfocatura. Sul vetro il testo grigio è più scuro (`--vetro-grigio`, #45443f): 5,6:1 anche sopra una foto quasi nera. Fluidità: su un Mac 59-60 fotogrammi al secondo come prima (una misura sola, sul mockup nel WebKit di sistema).
+
 ## Shapes
 
-Comandi, campi, schede, menu e fogli: angoli della libreria (pulsanti a pillola). Di Parete: riquadri 6px, miniature 3px, maniglie 2px, barra e pannello angoli vivi; stampe ad angoli vivi, fra −3° e +3°.
+Comandi, campi, schede, menu e fogli: angoli della libreria (pulsanti a pillola). Di Parete: riquadri 6px, miniature 3px, maniglie 2px, pannello 20px, pillole di barra e stato; stampe ad angoli vivi, fra −3° e +3°.
 
 ## Components
 
 ### Finestra
-I semafori del Mac stanno nella barra, che si trascina per spostare la finestra. Nel browser i semafori non ci sono e il loro posto nemmeno.
+I semafori del Mac stanno nella barra, che si trascina per spostare la finestra: tutta la fascia in alto, anche dove è trasparente. Nel browser i semafori non ci sono e il loro posto nemmeno.
 
 ### Barra degli strumenti
-Alta 52px, color barra, filo sotto. Nome della parete (scrivibile, 500) con accanto la freccina che apre il **menu delle pareti**, conto in grigio, poi i comandi della libreria senza fondo (`bar fissa`): Sfoglia (sotto i 1100px la sola icona), Filtra, Aggiungi foto, «Nuovo riquadro» giallo. Nell'elenco: titolo, ricerca, Importa parete, «Nuova parete» giallo.
+Alta 52px. Sulla parete non ha fondo né filo: due pillole di vetro, a sinistra il nome, a destra i comandi (e in mezzo, quando serve, l'avanzamento). Nell'elenco: color barra, filo sotto. Nome della parete (scrivibile, 500) con accanto la freccina che apre il **menu delle pareti**, conto in grigio, poi i comandi della libreria senza fondo (`bar fissa`): Sfoglia (sotto i 1100px la sola icona), Filtra, Aggiungi foto, «Nuovo riquadro» giallo. Nell'elenco: titolo, ricerca, Importa parete, «Nuova parete» giallo.
 
 ### Menu delle pareti
 Menu bianco (angoli 8px, largo 260px): una voce per parete con nome e numero di foto, quella aperta su velo e in 500; un filo; Tutte le pareti, Nuova parete, Importa parete. Le pareti scorrono, le tre voci in fondo no.
 
 ### Pulsanti
-- `btn` della libreria: normale, `pri` (giallo), `piccolo` nelle righe, `nudo` (senza fondo) per i comandi dentro una riga. «Rinomina» è un `link`. Nel pannello i comandi stanno in `comandi`: `nudo`, con icona, uno per riga (78).
+- `btn` della libreria: normale, `pri` (giallo), `piccolo` nelle righe, `nudo` (senza fondo) per i comandi dentro una riga. «Rinomina» è un `link`. Nel pannello i comandi stanno in `comandi`: `nudo`, con icona, uno per riga (78), dopo le etichette.
 - **«Elimina»:** testo errore su tasto, mai pieno rosso.
 
 ### Elenco delle pareti
@@ -228,7 +231,9 @@ Pulsante con freccina; menu bianco (angoli 8px, voci da 32px, evidenziata in inc
 In basso a destra, 24×24, due tratti nell'inchiostro del riquadro, cursore diagonale: cambia larghezza e altezza. ← → aggiungono o tolgono un posto per riga, ↑ ↓ una riga.
 
 ### Ispettore
-Pannello color barra a destra (272px, un filo a sinistra, padding 16px). Senza scelta: «Riquadri» con **Esporta tutti** a destra, poi una riga da 36px per riquadro (63): quadratino, nome che lo sceglie, foto, misura delle stampe in un menu del Mac, Sfoglia (sola icona, 28×28, spento se il riquadro è vuoto). Un pulsante spento ha il testo chiaro. Titolo 17px/500, anteprima ad angoli vivi, righe divise da un filo: etichetta grigia 13px larga 76px, valore 13px. Stepper e segmenti ad angoli 6px.
+Pannello di vetro a destra (288px, angoli 20px, padding 16px sopra e 20px ai lati e sotto). Senza scelta: «Riquadri» con **Esporta tutti** a destra, poi una riga da 36px per riquadro (63): quadratino, nome che lo sceglie, foto, misura delle stampe in un menu del Mac, Sfoglia (sola icona, 28×28, spento se il riquadro è vuoto). Un pulsante spento ha il testo chiaro. Titolo 17px/500.
+
+«Stampa selezionata», dall'alto: anteprima senza cornice (angoli 8px, al massimo 166px d'altezza); «Posizione in» con quadratino e nome del riquadro, campo di 48px e «di 14», sotto lo slider della libreria (`slider-riga`); «Non trovato» e «Ritrova cartella» se serve; parole; etichette piatte, senza bordo né fondo, la scelta bianca col contorno; «Foto grande» e «Sposta in riquadro…»; due sezioni chiuse (`sezione piana`): «Dettagli» (etichetta grigia 13px larga 76px, valore 13px) e «Scorciatoie» (gli aiuti, anche negli altri stati del pannello). La tabella dei riquadri ha fondo trasparente.
 
 ### Chip etichette
 - **Propria:** etichetta bianca alta 20px, angoli 3px, pallino colorato, nome 13px.
@@ -257,7 +262,7 @@ Unica schermata scura. In alto: ritorno, titolo con la posizione, comando a segm
 
 ### Don't:
 - **Don't** usare il blu per scegliere o premere: è solo il colore di un riquadro.
-- **Don't** mettere `backdrop-filter`, gradienti o «none» sulla tela.
+- **Don't** mettere `backdrop-filter`, gradienti o «none» sulla tela né su ciò che si muove con lei: il vetro è solo di barra, pannello e stato, che stanno fermi.
 - **Don't** dare bordo o ombra ai riquadri.
 - **Don't** affidare un'etichetta al solo colore.
 - **Don't** animare i cambi fatti da tastiera.

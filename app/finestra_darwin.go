@@ -51,6 +51,13 @@ func goFine() {
 	aggiornamento.chiudi()
 }
 
+// goTrasparenza dice alla pagina «Riduci trasparenza» del Mac: WebKit non ha la media query.
+//
+//export goTrasparenza
+func goTrasparenza() {
+	chiamaPagina("senzaTrasparenza", strconv.FormatBool(bool(C.senza_trasparenza())))
+}
+
 //export goDisco
 func goDisco() { questa.Ritorno() }
 

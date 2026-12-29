@@ -108,6 +108,7 @@ func main() {
 	// Se macOS chiude il processo della pagina, Wails la ricarica: lo stato va ridetto.
 	m.finestra.OnWindowEvent(events.Common.WindowRuntimeReady, func(*application.WindowEvent) {
 		chiamaPagina("schermoIntero", strconv.FormatBool(m.finestra.IsFullscreen()))
+		goTrasparenza()
 	})
 	// Tornati dal Finder o da Archivista: file e sidecar possono essere cambiati.
 	m.finestra.OnWindowEvent(events.Common.WindowFocus, func(*application.WindowEvent) { a.Ritorno() })

@@ -84,11 +84,7 @@ const pannello = creaPannello($("pannello"), {
     b.dataset.chiave = "sposta";
     b.append(ic, "Sposta in riquadro…");
     b.addEventListener("click", () => apriSposta());
-    const comandi = nodo("div", "comandi");
-    comandi.append(b);
-    const prima = dove.querySelector(".suggerimento");
-    if (prima) prima.before(comandi);
-    else dove.append(comandi);
+    dove.querySelector("[data-innesto]").append(b);
   },
   annuncia: (testo) => annuncia(testo),
 });

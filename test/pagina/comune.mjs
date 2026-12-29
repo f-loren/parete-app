@@ -64,3 +64,10 @@ export async function dalMenu(p, voce) {
   await p.getByRole("button", { name: "Cambia parete" }).click();
   await p.locator("#menu-pareti").getByRole("menuitem", { name: voce }).click();
 }
+
+/** La zona libera della parete sullo schermo, senza il bordo che passa sotto barra, pannello e stato («Vetro»):
+ * è quella che contano puntatore e vista. */
+export const libera = (p) => p.locator("#parete").evaluate((e) => {
+  const r = e.getBoundingClientRect(), x = r.x + e.clientLeft, y = r.y + e.clientTop, width = e.clientWidth, height = e.clientHeight;
+  return { x, y, width, height, left: x, top: y, right: x + width, bottom: y + height };
+});

@@ -94,7 +94,7 @@
   opacity: 0; visibility: hidden; transform: translateY(var(--spazio-2));
   transition: opacity var(--scivola), transform var(--scivola), visibility 0s var(--scivola-durata);
 }
-/* sulla tela niente sfocature (DESIGN.md): il fondo è pieno */
+/* sta sulla tela: niente sfocature, il fondo è pieno (DESIGN.md) */
 .toast.avviso-basso { background-color: var(--superficie); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .toast.avviso-basso.aperto { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
 .toast.avviso-basso:has(button[hidden]) { padding-inline-end: var(--spazio-4); }
@@ -102,18 +102,30 @@
 /* Miniatura dell'elenco */
 .mini-riquadro { position: absolute; background: var(--wash); border-radius: var(--radius-piccolo); }
 
-/* Il pannello a destra: c'è solo se ha qualcosa da dire, e allora la tela si stringe. */
+/* Il pannello a destra: c'è solo se ha qualcosa da dire, e allora la zona libera della parete si stringe. */
 .content { grid-template-columns: minmax(0, 1fr) auto; }
-#pannello { width: var(--insp-w); gap: var(--spazio-2); }
+#pannello { width: var(--insp-w); gap: var(--spazio-4); }
 #pannello > * { flex: none; }
 #pannello .swatch { margin-right: var(--spazio-controllo); }
-.anteprima-cornice { padding: var(--spazio-2); border-radius: var(--campo-angolo); background: var(--tela); border: 1px solid var(--linea); }
-.anteprima { display: block; max-width: 100%; max-height: var(--anteprima-h); margin-inline: auto; border-radius: var(--radius-piccolo); }
-#pannello > :nth-child(1 of .suggerimento) { margin-top: auto; padding-top: var(--spazio-3); border-top: 1px solid var(--linea); }
-.posizione [data-dato] { white-space: nowrap; }
-.posizione { display: flex; align-items: center; justify-content: space-between; gap: var(--spazio-2); }
-.passi { display: flex; flex: none; gap: var(--spazio-1); align-self: center; }
-.uscita { width: fit-content; overflow-wrap: anywhere; }
+/* l'anteprima senza cornice: --r sono le proporzioni della foto */
+.anteprima { display: block; width: min(100%, var(--anteprima-h) * var(--r, 1.5)); aspect-ratio: var(--r, 1.5); object-fit: contain; margin-inline: auto; border-radius: var(--spazio-2); }
+/* «Posizione in ■ Nome [3] di 14», e sotto lo slider: la .slider-riga della libreria, a capo */
+#pannello .posto { flex-wrap: wrap; column-gap: var(--spazio-2); row-gap: var(--spazio-1); --slider-campo: var(--posto-campo-w); }
+.posto label { display: flex; flex: 1; align-items: center; min-width: 0; white-space: nowrap; }
+.posto label [data-dato] { overflow: hidden; text-overflow: ellipsis; }
+.posto [data-dato="di"] { color: var(--grigio); font-variant-numeric: tabular-nums; }
+#pannello .posto > .slider { flex-basis: 100%; }
+/* dentro il pannello le righe non hanno fili; le etichette sono piatte, la scelta è bianca col contorno */
+#pannello .riga { min-height: 0; padding: var(--spazio-1) 0; border: 0; }
+#pannello .griglia-etichette { gap: 0; margin-inline: calc(-1 * var(--spazio-2)); }
+#pannello .tasto-etichetta { border-radius: var(--riga-angolo); }
+#pannello .tasto-etichetta:not([aria-pressed="true"], [aria-pressed="mixed"]) { background: none; box-shadow: none; }
+#pannello .tasto-etichetta:not([aria-pressed="true"], :disabled):hover { background: var(--vetro-velo); }
+#pannello .comandi:empty { display: none; }
+/* «Dettagli» e «Scorciatoie» in fondo, un filo fra le due e nessuno spazio; il pannello si rifà a ogni modifica,
+   e il contenuto di una sezione aperta non deve riapparire ogni volta */
+#pannello > .sezione + .sezione { margin-top: calc(-1 * var(--spazio-4)); }
+#pannello .sezione-c { animation: none; }
 #pannello .fld { margin-bottom: 0; }
 .colori { display: grid; grid-template-columns: repeat(4, var(--campione)); gap: var(--spazio-2) var(--spazio-3); }
 .colori legend { grid-column: 1 / -1; }
@@ -125,10 +137,10 @@
 
 .testa-riquadri { display: flex; align-items: center; justify-content: space-between; gap: var(--spazio-2); }
 
-/* Senza scelta: la tabella di cifre, una riga per riquadro (decisione 63). Nel pannello non ha margini suoi, e la
-   colonna ferma ha il fondo del pannello.
+/* Senza scelta: la tabella di cifre, una riga per riquadro (decisione 63). Nel pannello non ha margini suoi né
+   fondo: si vede il vetro.
    isolation: il livello della colonna ferma resta dentro la tabella e non buca gli avvisi. */
-.tab.quadri { isolation: isolate; --tab-lato: 0px; --tab-fra: 0px; --superficie: var(--barra); table-layout: fixed; font-size: var(--corpo-secondario); }
+.tab.quadri { isolation: isolate; --tab-lato: 0px; --tab-fra: 0px; --superficie: transparent; table-layout: fixed; font-size: var(--corpo-secondario); }
 .quadri tr > :nth-child(2) { width: var(--quadri-foto-w); }
 .quadri tr > :nth-child(3) { width: var(--quadri-stampe-w); padding-left: var(--spazio-4); } /* l'anello del fuoco non copre il numero */
 .quadri tr > :nth-child(4) { width: calc(var(--pulsante-piccolo-altezza) + var(--spazio-1)); text-align: right; }

@@ -71,6 +71,7 @@ test("dal pannello: colore col nome, parole in sola lettura, Rinomina", async ()
   assert.equal(await verde.getAttribute("aria-pressed"), "true");
   assert.deepEqual(await etichette(p), [4, 0, 0, 0]);
   await una(p, 2).click({ modifiers: ["Meta"] });
+  await verde.and(p.locator('[aria-pressed="mixed"]')).waitFor(); // il pannello si rifà dopo il clic
   assert.equal(await verde.getAttribute("aria-pressed"), "mixed");
   await verde.click();
   assert.deepEqual(await etichette(p), [4, 4, 0, 0]);

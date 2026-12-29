@@ -2,7 +2,7 @@
 // L'app è finta: la prova fa le sue chiamate (window.parete.rilascio, entrate…) come le farebbe lei.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { apri, dalMenu } from "./comune.mjs";
+import { apri, dalMenu, libera } from "./comune.mjs";
 
 const ora = Date.now();
 const PARETI = () => [
@@ -154,7 +154,7 @@ test("«Aggiungi foto…»: le stampe vanno sotto quelle che ci sono e la vista 
   assert.deepEqual(scritte.map((s) => [s.x, s.y]), [[0, 0], [166, 0], [0, 128], [166, 128]]);
   await fotogramma(p);
   const nuova = await stampe(p).nth(2).boundingBox();
-  const tela = await p.locator("#parete").boundingBox();
+  const tela = await libera(p);
   assert.ok(Math.abs(nuova.y - tela.y - 24) < 8 && Math.abs(nuova.x - tela.x - 24) < 8, "in alto a sinistra");
 });
 

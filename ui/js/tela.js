@@ -15,7 +15,7 @@ import { aggancio, SOGLIA_GUIDA } from "./guide.js";
 const TEMPO_COPIE = 5; // ms per fotogramma
 const LONTANO = 0.35; // sotto: foto piccole, stampe dritte e senza ombra (decisione 48), niente numeri (62)
 const NOMI_SOPRA = 0.5; // sotto: nome e conto del riquadro stanno sopra il riquadro, a misura fissa (62)
-const VICINE = 300; // punti di schermo oltre il bordo: qui le immagini si caricano
+const VICINE = 380; // punti di schermo oltre la zona libera: qui le immagini si caricano (copre il pannello)
 const LONTANE = 900; // oltre, si lasciano andare
 const FERMO = 150; // ms dall'ultimo movimento: il gesto è finito
 const MARGINE = 24;
@@ -25,8 +25,8 @@ const VELOCITA = 900; // punti di schermo al secondo, al massimo
 const FRECCE = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 const PASSO_MISURA = 1.05; // ⌥+freccia: del 5%
 const ANGOLI = ["no", "ne", "so", "se"];
-/** I campi in cui si scrive: un pallino del colore o della misura non lo è. */
-export const SCRIVE = "input:not([type=radio]), textarea";
+/** I campi in cui si scrive: un pallino del colore o della misura, e uno slider, non lo sono. */
+export const SCRIVE = "input:not([type=radio], [type=range]), textarea";
 
 /**
  * `scheda(foto)` dà {id, w, h, nome, chiave} di una foto, se si conosce. La tela tiene la selezione
@@ -85,6 +85,11 @@ export function creaTela(parete, { scheda, suScelta, suSposta, suMisura, suDupli
   let trasloco = false; // la maniglia cambia casa e si riprende il fuoco: la vista non si muove
 
   const misura = () => ({ w: parete.clientWidth, h: parete.clientHeight });
+  /** La zona libera della parete sullo schermo: il suo bordo trasparente passa sotto barra, pannello e stato. */
+  const libera = () => {
+    const r = parete.getBoundingClientRect();
+    return new DOMRect(r.x + parete.clientLeft, r.y + parete.clientTop, parete.clientWidth, parete.clientHeight);
+  };
   const attiva = () => (voci.size > 0 || quadri.size > 0 || disegno) && parete.clientWidth > 0;
   // In mano: le scelte trascinate, o le stampe del riquadro preso dall'intestazione.
   const inMano = (id) => Boolean(gesto?.partito) && (gesto.tipo === "sposta" ? scelte.has(id)
@@ -600,7 +605,7 @@ export function creaTela(parete, { scheda, suScelta, suSposta, suMisura, suDupli
 
   // Il pizzico arriva come `wheel` con ctrlKey (Chromium) o come gesture* (WebKit).
   const relativo = (e) => {
-    const r = parete.getBoundingClientRect();
+    const r = libera();
     return [e.clientX - r.left, e.clientY - r.top];
   };
   parete.addEventListener("wheel", (e) => {
@@ -767,13 +772,13 @@ export function creaTela(parete, { scheda, suScelta, suSposta, suMisura, suDupli
   }
 
   /**
-   * Quanto conta il bordo su ogni lato: chi prende una stampa già vicina al bordo non fa scorrere
-   * nulla finché non ci va più vicino; allontanandosi il bordo torna intero.
+   * Quanto conta il bordo su ogni lato: chi prende una stampa già vicina al bordo, o oltre (sotto un pannello),
+   * non fa scorrere nulla finché non ci va più vicino; allontanandosi il bordo torna intero.
    */
   function allargaBordi() {
     const [x, y] = relativo(gesto.ultimo);
     const { w, h } = misura();
-    gesto.bordi = [x, w - x, y, h - y].map((d, i) => Math.max(gesto.bordi?.[i] ?? 0, Math.min(BORDO, d)));
+    gesto.bordi = [x, w - x, y, h - y].map((d, i) => Math.max(gesto.bordi?.[i] ?? -Infinity, Math.min(BORDO, d)));
   }
 
   /** Col puntatore al bordo, o fuori, la vista scorre: a tempo, più svelta più è vicino. */
@@ -1165,7 +1170,7 @@ export function creaTela(parete, { scheda, suScelta, suSposta, suMisura, suDupli
     },
     /** Il punto del mondo sotto il puntatore, tenuto dentro la parete. */
     punto(clientX, clientY) {
-      const r = parete.getBoundingClientRect();
+      const r = libera();
       const fra = (v, spazio) => Math.max(MARGINE, Math.min(v, spazio - MARGINE));
       return nelMondo(vista, fra(clientX - r.left, r.width), fra(clientY - r.top, r.height));
     },

@@ -2,7 +2,7 @@
 // riquadro si sposta e si ridimensiona.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { apri } from "./comune.mjs";
+import { apri, libera } from "./comune.mjs";
 
 const ora = Date.now();
 const foto = (id) => ({ id, w: 6000, h: 4000, nome: `DSC_${1000 + id}.jpg`, chiave: `${id}-1-2` });
@@ -34,8 +34,8 @@ const dati = async (p) => {
 const serie = async (p, id = 1) => (await dati(p)).riquadri.find((q) => q.id === id).serie;
 const schermo = (p, x, y) => p.evaluate(([x, y]) => {
   const m = new DOMMatrix(document.querySelector(".mondo").style.transform);
-  const t = document.querySelector("#parete").getBoundingClientRect();
-  return { x: t.x + m.e + x * m.a, y: t.y + m.f + y * m.a };
+  const t = document.querySelector("#parete"), r = t.getBoundingClientRect(); // la zona libera sta dentro il bordo
+  return { x: r.x + t.clientLeft + m.e + x * m.a, y: r.y + t.clientTop + m.f + y * m.a };
 }, [x, y]);
 const posto = (p, i, qx = 0, qy = 0) => schermo(p, qx + 22 + (i % 3) * 166 + 71, qy + 52 + Math.floor(i / 3) * 128 + 49);
 const rett = (el) => el.evaluate((e) => e.getBoundingClientRect().toJSON());
@@ -472,7 +472,7 @@ test("con le frecce la maniglia resta in vista", async () => {
   await maniglia.focus();
   const dentro = async () => {
     await fotogramma(p);
-    const [m, t] = [await rett(maniglia), await rett(p.locator("#parete"))];
+    const [m, t] = [await rett(maniglia), await libera(p)];
     assert.ok(m.left >= t.left && m.right <= t.right && m.top >= t.top && m.bottom <= t.bottom, `maniglia ${m.x},${m.y} fuori`);
   };
   for (const tasto of ["ArrowRight", "ArrowDown"]) {

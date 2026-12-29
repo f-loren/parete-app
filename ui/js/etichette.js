@@ -52,7 +52,7 @@ export function creaEtichette({ dati, scelte, scheda, cambia, annuncia, errore, 
     if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || !/^[0-6]$/.test(e.key)) return;
     // Solo dalla parete, da una stampa o dal pannello: altrove un numero è un numero.
     if (e.target !== document.body && !e.target.closest("#parete, #pannello")) return;
-    if (e.target.closest("input:not([type=radio])")) return;
+    if (e.target.closest("input:not([type=radio], [type=range])")) return;
     const ids = scelte();
     if (!ids?.size) return;
     e.preventDefault();
@@ -179,13 +179,12 @@ export function creaEtichette({ dati, scelte, scheda, cambia, annuncia, errore, 
       };
       blocco.append(testa, rinomino ? campiNome()
         : griglia("etichetta", premuto, (n) => dai(ids, premuto(n) === true ? 0 : n)));
-      const prima = dove.querySelector(".suggerimento");
-      if (prima) prima.before(blocco);
-      else dove.append(blocco);
+      dove.querySelector("[data-innesto]").before(blocco);
       if (!rinomino) {
         const aiuto = nodo("p", "suggerimento hint");
         aiuto.append(nodo("kbd", "", "1"), "-", nodo("kbd", "", "6"), " etichetta, ", nodo("kbd", "", "0"), " toglie");
-        if (prima) prima.before(aiuto);
+        const primo = dove.querySelector(".suggerimento"); // il primo delle «Scorciatoie»
+        if (primo) primo.before(aiuto);
         else dove.append(aiuto);
       }
     },

@@ -1,6 +1,6 @@
 # Parete: specifica (Mac)
 
-Le sezioni 1-15 descrivono la v0.1, finita il 22/12. La v0.2 è nella sezione 16, confermata il 23/12; la 0.2.1 nelle sezioni 17 (foto grande e carosello) e 18 (aspetto); la 0.2.6 nella 19. Le versioni dopo sono elencate nella 12.
+Le sezioni 1-15 descrivono la v0.1, finita il 22/12. La v0.2 è nella sezione 16, confermata il 23/12; la 0.2.1 nelle sezioni 17 (foto grande e carosello) e 18 (aspetto); la 0.2.6 nella 19; l'aspetto della 0.2.8 nella 18. Le versioni dopo sono elencate nella 12.
 
 Versione del 21/12/2026. Le decisioni si citano per numero (`INTENZIONI.md`); il flusso passo per passo sta in `PERCORSO.md`.
 
@@ -93,7 +93,7 @@ Sta in `PERCORSO.md`. In breve: Le tue pareti → Nuova parete → trascini foto
 
 ## 10. Tastiera e accessibilità
 
-- Ogni trascinamento ha un'alternativa (WCAG 2.5.7). Sulle stampe sparse le frecce spostano di 1 punto (con ⇧ 10). Su una stampa in un riquadro **← →** (anche con ⌥) la portano al posto prima o dopo, **↑ ↓** alla riga sopra o sotto. Con più stampe scelte in un riquadro le frecce non fanno nulla: si usa **Sposta in riquadro…** dal menu, che offre anche «Fuori dai riquadri». Sulla maniglia del riquadro ← → tolgono o aggiungono un posto per riga, ↑ ↓ una riga.
+- Ogni trascinamento ha un'alternativa (WCAG 2.5.7). Sulle stampe sparse le frecce spostano di 1 punto (con ⇧ 10). Su una stampa in un riquadro **← →** (anche con ⌥) la portano al posto prima o dopo, **↑ ↓** alla riga sopra o sotto. Nel pannello il posto si sceglie anche con lo slider «Posizione» e col campo numerico (79). Con più stampe scelte in un riquadro le frecce non fanno nulla: si usa **Sposta in riquadro…** dal menu, che offre anche «Fuori dai riquadri». Sulla maniglia del riquadro ← → tolgono o aggiungono un posto per riga, ↑ ↓ una riga.
 - Tab passa le stampe di un riquadro nell'ordine della serie, e quelle sparse in ordine di lettura; VoiceOver legge «Riquadro mare, foto 3 di 6, etichetta tenere».
 - Le etichette hanno sempre un nome, non solo un colore (1.4.1). Contrasto AA per testi e numeri sulle stampe.
 - Menu del Mac veri per i comandi (Composizione, Vista, Stampa, Riquadro), così ⌘Z, ⌘C, ⌘V funzionano come altrove.
@@ -135,6 +135,7 @@ Mac (Go, Wails 3)                              poi: server (v0.3)
 - **v0.2.5 (Mac)**: correzioni (`Esc` nelle finestre a schermo intero, `Invio` in Esporta dopo un clic, avvisi sopra il pannello, «Ritrova cartella» nell'esito); nessuna funzione nuova.
 - **v0.2.6 (Mac)**: ricerca e installazione delle versioni nuove dalle «Informazioni» (75), §19.
 - **v0.2.7 (Mac)**: PindotUI 2026.12.14 (77) e comandi in riga nel pannello (78); nessuna funzione nuova.
+- **v0.2.8 (Mac)**: aspetto «Vetro» (79), §18: barra, pannello e stato staccati e traslucidi, le stampe passano sotto; posto nella serie con slider e campo.
 - **v0.3 (server)**: la stessa pagina su un server; foto da un archivio comune; pareti personali e «mostra agli altri»; ricerca a parole con Archivista server.
 - **Dopo**: parete condivisa in tempo reale; pile; trascinare dai risultati di Archivista (quando Archivista avrà Cerca e il trascinamento fuori); passaggio diretto a un programma di impaginazione; RAW.
 
@@ -222,11 +223,13 @@ Decisioni 58 e 59 (la seconda provvisoria).
 4. In «Tutta la parete» dopo l'ultima foto di un riquadro viene la prima del seguente; le sparse sono in fondo.
 5. L'originale ha gli stessi byte e la stessa data di prima.
 
-## 18. Aspetto «Tela ferma» (dopo la 0.2)
+## 18. Aspetto «Tela ferma» (dopo la 0.2) e «Vetro» (0.2.8)
 
-Decisioni 60-63. Valori in `DESIGN.md`.
+Decisioni 60-63 e 79. Valori in `DESIGN.md`.
 
-- **Finestra** (60): i semafori del Mac stanno nella barra in alto; la finestra si sposta trascinando la barra (non dal nome della parete, che è un campo di testo). Barra e pannello sono attaccati ai bordi.
+- **Finestra** (60): i semafori del Mac stanno nella barra in alto; la finestra si sposta trascinando la barra (non dal nome della parete, che è un campo di testo). Sulla parete barra, pannello e stato sono staccati dai bordi e traslucidi (79); tutta la fascia in alto, anche fra le due pillole, sposta la finestra. Nell'elenco la barra resta piena.
+- **Le stampe passano sotto** (79): sotto barra, pannello e stato la parete continua e si vede sfocata. Puntatore, bordi di scorrimento, ⌘0, rilascio e «porta in vista» contano solo la zona libera. Una stampa che sta sotto, dove nulla la copre, si sceglie e si prende; la vista scorre solo se il puntatore va ancora più fuori. Con «Riduci trasparenza», «Aumenta contrasto» o i colori forzati il fondo è pieno.
+- **Pannello** (79): alto quanto il contenuto; oltre l'altezza libera scorre. «Stampa selezionata»: anteprima; per una stampa in un riquadro «Posizione in» col colore e il nome del riquadro, lo slider e il campo «3 di 14»; parole ed etichette; «Foto grande» e «Sposta in riquadro…»; poi le sezioni «Dettagli» (file, nome d'uscita, data, formato; per una sparsa «Riquadro: Nessuno, è sparsa») e «Scorciatoie», chiuse all'avvio, che restano come le si lascia finché l'app è aperta. «Non trovato» e «Ritrova cartella» si vedono sempre. Lo slider scrive al rilascio: una scelta è un passo di Annulla, anche con la freccia tenuta. Un numero fuori dai limiti va al primo o all'ultimo posto; con una sola foto nel riquadro slider e campo sono spenti.
 - **Pareti** (61): non c'è la barra a sinistra. Accanto al nome della parete un pulsante apre il menu: le pareti, la più recente per prima, col numero di foto e quella aperta segnata; poi Tutte le pareti, Nuova parete, Importa parete. Il nome si cambia ancora scrivendoci sopra. Nell'elenco «Importa parete» e «Nuova parete» stanno nella barra.
 - **Da lontano** (62): vedi §4 e §5.
 - **Pannello senza scelta** (63): una riga per riquadro con colore, nome (un clic lo sceglie), numero di foto, misura delle stampe e Sfoglia (§17); i posti per riga non si scrivono più.
@@ -235,9 +238,12 @@ Decisioni 60-63. Valori in `DESIGN.md`.
 1. Con 278 foto in 7 riquadri e ⌘0, nessun numero copre le foto e i nomi dei 7 riquadri si leggono; avvicinandosi oltre il 35% i numeri tornano. Trascinando una stampa in un riquadro da lontano, il suo numero si vede.
 2. Il menu delle pareti si apre col mouse e da tastiera (frecce, Esc, Invio); si passa a un'altra parete, all'elenco, se ne crea una e se ne importa una. Con molte pareti il menu scorre.
 3. Nel pannello i 7 riquadri si vedono senza scorrere in una finestra da 1280×800; la misura si cambia da lì.
-4. A 720×480 la barra ci sta, col filtro attivo e il pannello aperto.
+4. A 720×480 le due pillole della barra ci stanno, col filtro attivo e il pannello aperto.
 5. Sul Mac la finestra si sposta dalla barra, il doppio clic la ingrandisce, i comandi della barra restano cliccabili, anche a schermo intero e con la foto grande aperta.
-6. La fluidità resta quella misurata nella 0.1 (§13, criterio 2).
+6. La fluidità resta quella misurata nella 0.1 (§13, criterio 2), anche coi pannelli traslucidi.
+7. Spostata una stampa sotto il pannello, si sceglie cliccandola dove il pannello non la copre; presa lì e portata verso l'interno, la vista non scorre.
+8. In un riquadro di 14 foto, scritto 1 nel campo la terza diventa prima, le altre scalano e ⌘Z dallo slider rimette l'ordine di prima.
+9. Sopra una foto quasi nera sotto il pannello, i testi grigi hanno contrasto almeno 4,5:1.
 
 ## 19. v0.2.6: versioni nuove dall'app
 

@@ -2,6 +2,9 @@
 #pragma once
 #include <stdbool.h>
 
+// «Riduci trasparenza» nelle impostazioni di accessibilità del Mac.
+bool senza_trasparenza(void);
+
 // Sul thread principale.
 void prepara_finestra(void *finestra, int larghezza, int altezza, int minima_larghezza, int minima_altezza); // NSWindow*, una volta sola
 bool nel_pannello(const char *comando);

@@ -1,7 +1,7 @@
 // La tela sotto le mani: selezione, trascinamento, frecce, Annulla e Ripeti (SPEC §4, §9, §10).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { apri, dalMenu } from "./comune.mjs";
+import { apri, dalMenu, libera } from "./comune.mjs";
 
 const ora = Date.now();
 const foto = (id) => ({ id, w: 6000, h: 4000, nome: `DSC_${1000 + id}.jpg`, chiave: `${id}-1-2` });
@@ -272,7 +272,7 @@ test("al bordo la vista scorre e la stampa resta sotto il puntatore; in mezzo st
   const vista = () => p.locator(".mondo").evaluate((m) => new DOMMatrix(m.style.transform).e);
   const prima = await vista();
   const c = await centro(p, 3);
-  const tela = await p.locator("#parete").boundingBox();
+  const tela = await libera(p);
   const bordo = { x: tela.x + tela.width - 10, y: c.y };
   await premi(p, c, { x: c.x + 20, y: c.y });
   await p.waitForTimeout(200);
@@ -305,7 +305,7 @@ test("al bordo la vista scorre e la stampa resta sotto il puntatore; in mezzo st
 
 test("una stampa presa già al bordo non fa scorrere la vista, finché non ci va più vicina", async () => {
   const p = await parete();
-  const tela = await p.locator("#parete").boundingBox();
+  const tela = await libera(p);
   const vista = () => p.locator(".mondo").evaluate((m) => new DOMMatrix(m.style.transform).e);
   const c = await centro(p, 1);
   await p.mouse.move(tela.x + 300, tela.y + 60);
@@ -381,7 +381,7 @@ test("trascinandone molte, chi entra in vista ha la foto prima del rilascio", as
     await p.waitForTimeout(300);
   }
   await p.keyboard.press("Meta+a");
-  const tela = await p.locator("#parete").boundingBox();
+  const tela = await libera(p);
   const aDestra = (await p.locator(".stampa").evaluateAll((s, x) => s.map((e) => [Number(e.dataset.id), e.getBoundingClientRect()])
     .filter(([, r]) => r.right < x).at(-1)[0], tela.x + tela.width - 45));
   const da = await centro(p, aDestra);
@@ -697,7 +697,7 @@ test("Tab porta in vista la stampa fuori dalla tela", async () => {
   await fotogramma(p);
   for (let i = 0; i < 4; i++) await p.keyboard.press("Tab");
   await fotogramma(p);
-  const t = await p.locator("#parete").boundingBox(), c = await centro(p, 4);
+  const t = await libera(p), c = await centro(p, 4);
   assert.ok(Math.abs(c.x - t.x - t.width / 2) < 2 && Math.abs(c.y - t.y - t.height / 2) < 2, `${c.x} ${c.y}`);
 });
 
