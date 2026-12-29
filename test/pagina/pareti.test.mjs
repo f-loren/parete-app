@@ -363,7 +363,8 @@ test("Esc nelle finestre: annullato dalla pagina, chiude senza eliminare, import
   await menu(p, "mare", "Elimina…");
   await esc("conferma");
   assert.deepEqual(await chiamate(p, "elimina"), []);
-  assert.equal(await p.evaluate(() => document.activeElement.getAttribute("aria-label")), "Azioni per mare", "il fuoco torna");
+  // Il fuoco torna con «close», che il browser manda un momento dopo la chiusura.
+  await p.waitForFunction(() => document.activeElement.getAttribute("aria-label") === "Azioni per mare", null, { timeout: 5000 });
 
   await p.evaluate(() => window.parete.importaScelta({ nome: "mare" }));
   await esc("importa");

@@ -88,7 +88,7 @@ Sta in `PERCORSO.md`. In breve: Le tue pareti → Nuova parete → trascini foto
 
 ## 9. Annulla e salvataggio
 
-- ⌘Z / ⇧⌘Z per ogni gesto: spostare, ridimensionare, duplicare, togliere, riquadri (creare, spostare, eliminare, cambiare dimensioni o misura), Riordina, etichette. Un trascinamento è un passo solo. La storia resta in memoria finché la parete è aperta.
+- ⌘Z / ⇧⌘Z per ogni gesto: spostare, ridimensionare, duplicare, togliere, riquadri (creare, spostare, eliminare, cambiare dimensioni o misura), Riordina, etichette. Un trascinamento è un passo solo. La storia resta in memoria finché la parete è aperta. In un campo vale per il testo che si sta scrivendo e mai per un altro campo; in «Posizione», a numero confermato, annulla la mossa.
 - Non si annullano: esportazione e foglio provini (sono file fuori dall'app), eliminare una parete (chiede conferma).
 
 ## 10. Tastiera e accessibilità
@@ -228,7 +228,7 @@ Decisioni 58 e 59 (la seconda provvisoria).
 Decisioni 60-63 e 79. Valori in `DESIGN.md`.
 
 - **Finestra** (60): i semafori del Mac stanno nella barra in alto; la finestra si sposta trascinando la barra (non dal nome della parete, che è un campo di testo). Sulla parete barra, pannello e stato sono staccati dai bordi e traslucidi (79); tutta la fascia in alto, anche fra le due pillole, sposta la finestra. Nell'elenco la barra resta piena.
-- **Le stampe passano sotto** (79): sotto barra, pannello e stato la parete continua e si vede sfocata. Puntatore, bordi di scorrimento, ⌘0, rilascio e «porta in vista» contano solo la zona libera. Una stampa che sta sotto, dove nulla la copre, si sceglie e si prende; la vista scorre solo se il puntatore va ancora più fuori. Con «Riduci trasparenza», «Aumenta contrasto» o i colori forzati il fondo è pieno.
+- **Le stampe passano sotto** (79): sotto barra, pannello e stato la parete continua e si vede sfocata. Puntatore, bordi di scorrimento, ⌘0, rilascio e «porta in vista» contano solo la zona libera. Una stampa che sta sotto, dove nulla la copre, si sceglie e si prende; la vista scorre solo se il puntatore va più in fuori di 12 punti, o se esce verso l'interno e torna al bordo. Con «Riduci trasparenza», «Aumenta contrasto» o i colori forzati il fondo è pieno.
 - **Pannello** (79): alto quanto il contenuto; oltre l'altezza libera scorre. «Stampa selezionata»: anteprima; per una stampa in un riquadro «Posizione in» col colore e il nome del riquadro, lo slider e il campo «3 di 14»; parole ed etichette; «Foto grande» e «Sposta in riquadro…»; poi le sezioni «Dettagli» (file, nome d'uscita, data, formato; per una sparsa «Riquadro: Nessuno, è sparsa») e «Scorciatoie», chiuse all'avvio, che restano come le si lascia finché l'app è aperta. «Non trovato» e «Ritrova cartella» si vedono sempre. Lo slider scrive al rilascio: una scelta è un passo di Annulla, anche con la freccia tenuta. Un numero fuori dai limiti va al primo o all'ultimo posto; con una sola foto nel riquadro slider e campo sono spenti.
 - **Pareti** (61): non c'è la barra a sinistra. Accanto al nome della parete un pulsante apre il menu: le pareti, la più recente per prima, col numero di foto e quella aperta segnata; poi Tutte le pareti, Nuova parete, Importa parete. Il nome si cambia ancora scrivendoci sopra. Nell'elenco «Importa parete» e «Nuova parete» stanno nella barra.
 - **Da lontano** (62): vedi §4 e §5.

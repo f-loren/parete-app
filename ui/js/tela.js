@@ -21,6 +21,7 @@ const FERMO = 150; // ms dall'ultimo movimento: il gesto è finito
 const MARGINE = 24;
 const SOGLIA = 3; // punti di schermo prima che una pressione diventi un trascinamento
 const BORDO = 40; // punti dal bordo della tela: da lì in fuori la vista scorre
+const SCARTO = 12; // chi prende già nel bordo può deviare di tanto senza far scorrere: la mano non va dritta
 const VELOCITA = 900; // punti di schermo al secondo, al massimo
 const FRECCE = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 const PASSO_MISURA = 1.05; // ⌥+freccia: del 5%
@@ -773,12 +774,12 @@ export function creaTela(parete, { scheda, suScelta, suSposta, suMisura, suDupli
 
   /**
    * Quanto conta il bordo su ogni lato: chi prende una stampa già vicina al bordo, o oltre (sotto un pannello),
-   * non fa scorrere nulla finché non ci va più vicino; allontanandosi il bordo torna intero.
+   * non fa scorrere nulla finché non va più in fuori di così; uscito dal bordo verso l'interno, torna intero.
    */
   function allargaBordi() {
     const [x, y] = relativo(gesto.ultimo);
     const { w, h } = misura();
-    gesto.bordi = [x, w - x, y, h - y].map((d, i) => Math.max(gesto.bordi?.[i] ?? -Infinity, Math.min(BORDO, d)));
+    gesto.bordi = [x, w - x, y, h - y].map((d, i) => (d >= BORDO ? BORDO : gesto.bordi?.[i] ?? d - SCARTO));
   }
 
   /** Col puntatore al bordo, o fuori, la vista scorre: a tempo, più svelta più è vicino. */

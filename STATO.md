@@ -5,6 +5,7 @@ Aggiornato il 29/12/2026.
 ## Consegna 2026-12-29, 0.2.8
 - Stato: «Vetro» nella schermata della parete (79), numero 0.2.8. La 0.2.7 è pubblicata e l'aggiornamento dalla 0.2.6 è provato.
 - Cambia: barra in due pillole, pannello alto quanto il contenuto, stato a pillola, tutti traslucidi con le stampe che passano sotto; «Posizione» con slider e campo al posto di ‹ ›; «Dettagli» e «Scorciatoie» chiuse all'avvio. Elenco, foto grande, menu e fogli come prima.
+- Annulla in un campo (`storicoTesto` in `pareti.js`): l'annulla del testo di WebKit vale per tutta la pagina, quindi si chiama solo se in quel campo si è scritto qualcosa.
 - «Riduci trasparenza» del Mac: WebKit non ha la media query, lo dice l'app alla pagina (`goTrasparenza`, classe `senza-trasparenza`).
 - Proposte aperte (difetti lasciati):
   - la pagina cade se uno strumento di automazione scrive nel nome di un riquadro attraverso l'accessibilità (2 su 2, mai coi tasti veri); torna all'elenco, dati uguali. Viene da WebKit. Non si sa se succede con VoiceOver

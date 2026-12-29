@@ -112,6 +112,84 @@ test("il numero scelto è quello che esce, anche se i dati cambiano sotto il pan
   assert.deepEqual(await serie(p), [1, 2, 3, 4, 5]);
 });
 
+test("Annulla in «Posizione» vale per la parete, e in nessun campo ne cambia un altro", async () => {
+  const p = await parete();
+  const nome = p.getByRole("textbox", { name: "Nome della parete", exact: true });
+  const comando = async (n) => { await p.evaluate((n) => window.parete.comando(n), n); await fotogramma(p); };
+  await nome.click();
+  await p.keyboard.press("End");
+  await p.keyboard.type("X"); // scritto davvero: fill() non entra nell'annulla di WebKit
+  await p.keyboard.press("Enter");
+  await una(p, 1).click();
+  const campo = pannello(p).getByRole("spinbutton");
+  const cifra = async (c) => { await campo.focus(); await campo.press("ControlOrMeta+a"); await p.keyboard.type(c); };
+  await cifra("3");
+  await p.keyboard.press("Enter");
+  await fotogramma(p);
+  await comando("annulla");
+  assert.equal(await campo.inputValue(), "1", "un passo solo");
+  await comando("annulla");
+  await comando("annulla");
+  assert.equal(await nome.inputValue(), "mareX");
+  await comando("ripeti");
+  assert.equal(await campo.inputValue(), "3");
+  // Mentre si scrive vale per il testo, avanti e indietro.
+  await cifra("2");
+  await comando("annulla");
+  assert.equal(await campo.inputValue(), "3");
+  await comando("ripeti");
+  assert.equal(await campo.inputValue(), "2");
+  assert.equal(await nome.inputValue(), "mareX");
+  await p.keyboard.press("Escape");
+  assert.deepEqual(await serie(p), [2, 3, 1]);
+
+  // Nel nome di un riquadro appena aperto: niente da annullare.
+  await p.locator(".riquadro header h3").first().click();
+  await pannello(p).locator("[data-chiave=nome]").focus();
+  await comando("annulla");
+  assert.equal(await nome.inputValue(), "mareX");
+  assert.deepEqual(await serie(p), [2, 3, 1]);
+});
+
+test("un testo tolto dal codice non lascia ad Annulla il campo di un altro; dopo Invio in «Cerca» si annulla ancora", async () => {
+  const p = await parete();
+  await p.evaluate(() => window.parete.fotoCambiate([{ ...window.finto.foto[1], parole: ["mare"] }])); // il campo «Parola» c'è solo con delle parole
+  await fotogramma(p);
+  const comando = async (n) => { await p.evaluate((n) => window.parete.comando(n), n); await fotogramma(p); };
+  const nome = p.getByRole("textbox", { name: "Nome della parete", exact: true });
+  await nome.click();
+  await p.keyboard.press("End");
+  await p.keyboard.type("X");
+  await p.keyboard.press("Enter");
+  await p.locator(".filtro-apri").click();
+  const parola = p.locator("[data-chiave=parola]");
+  await parola.click();
+  await p.keyboard.type("ma");
+  await p.locator("#filtro-parola").click(); // fuori e di nuovo dentro: si parte da «ma»
+  await parola.click();
+  await p.keyboard.press("Escape"); // svuotato dal codice
+  for (let i = 0; i < 3; i++) await comando("annulla");
+  assert.equal(await nome.inputValue(), "mareX");
+
+  await p.keyboard.press("Escape");
+  await p.evaluate(() => { document.activeElement.blur(); });
+  await p.getByRole("button", { name: "Cambia parete" }).click();
+  await p.getByRole("menuitem", { name: "Tutte le pareti" }).click();
+  const cerca = p.locator("#cerca");
+  await cerca.click();
+  await p.keyboard.type("mar");
+  await p.keyboard.press("Enter");
+  await comando("annulla");
+  assert.notEqual(await cerca.inputValue(), "mar"); // quante lettere per volta lo decide il browser
+});
+
+test("il nome del riquadro accanto a «Posizione in» si legge intero", async () => {
+  const p = await parete();
+  await una(p, 1).click();
+  const [largo, pieno] = await pannello(p).locator('.posto [data-dato="riquadro"]').evaluate((e) => [e.clientWidth, e.scrollWidth]);
+  assert.ok(largo > 0 && pieno <= largo, `${pieno} in ${largo}`);
+});
+
 test("i testi grigi sul vetro si leggono sopra una foto quasi nera", async () => {
   const p = await parete();
   await una(p, 1).click();
@@ -141,6 +219,13 @@ test("sotto il pannello e sotto lo stato: la stampa si sceglie, si prende senza 
     await p.mouse.move(poco.x, poco.y, { steps: 3 });
     await p.waitForTimeout(300);
     assert.equal(await vista(p), prima, `${dove}: presa e mossa verso l'interno, la vista sta ferma`);
+    // Una mano non va dritta: tornare dov'era, e una decina di punti più in fuori, non fa scorrere.
+    for (const d of [0, 10]) {
+      await p.mouse.move(dove === "pannello" ? a.x + d : a.x, dove === "pannello" ? a.y : a.y + d, { steps: 3 });
+      await p.waitForTimeout(300);
+      assert.equal(await vista(p), prima, `${dove}: ${d} punti in fuori, la vista sta ferma`);
+    }
+    await p.mouse.move(poco.x, poco.y, { steps: 3 });
     if (dove === "pannello") assert.ok((await centro(una(p, 4))).x < x0 - 20, "la stampa segue il puntatore");
     await p.mouse.move(dove === "pannello" ? a.x + 40 : a.x, dove === "pannello" ? a.y : a.y + 14, { steps: 3 });
     await p.waitForFunction((t) => document.querySelector(".mondo").style.transform !== t, prima);
@@ -167,10 +252,12 @@ test("⌘0 mette tutto nella zona libera; le sezioni restano aperte cambiando st
   await pannello(p).getByText("Dettagli").click();
   await pannello(p).getByText("Scorciatoie").click();
   await una(p, 4).click(); // una sparsa
+  await fotogramma(p); // il pannello si ridisegna subito dopo
   assert.deepEqual(await aperte(), [["dettagli", true], ["scorciatoie", true]]);
   await pannello(p).getByText("Dettagli").click();
   await p.keyboard.press("Escape");
   await una(p, 2).click();
+  await fotogramma(p); // il pannello si ridisegna subito dopo
   assert.deepEqual(await aperte(), [["dettagli", false], ["scorciatoie", true]]);
   await pannello(p).getByText("Scorciatoie").click();
 

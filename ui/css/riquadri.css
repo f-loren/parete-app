@@ -109,12 +109,11 @@
 #pannello .swatch { margin-right: var(--spazio-controllo); }
 /* l'anteprima senza cornice: --r sono le proporzioni della foto */
 .anteprima { display: block; width: min(100%, var(--anteprima-h) * var(--r, 1.5)); aspect-ratio: var(--r, 1.5); object-fit: contain; margin-inline: auto; border-radius: var(--spazio-2); }
-/* «Posizione in ■ Nome [3] di 14», e sotto lo slider: la .slider-riga della libreria, a capo */
+/* «Posizione in ■ Nome», e sotto slider, [3] e «di 14»: la .slider-riga della libreria, a capo */
 #pannello .posto { flex-wrap: wrap; column-gap: var(--spazio-2); row-gap: var(--spazio-1); --slider-campo: var(--posto-campo-w); }
-.posto label { display: flex; flex: 1; align-items: center; min-width: 0; white-space: nowrap; }
+.posto label { display: flex; flex: 1 0 100%; align-items: center; min-width: 0; white-space: nowrap; }
 .posto label [data-dato] { overflow: hidden; text-overflow: ellipsis; }
 .posto [data-dato="di"] { color: var(--grigio); font-variant-numeric: tabular-nums; }
-#pannello .posto > .slider { flex-basis: 100%; }
 /* dentro il pannello le righe non hanno fili; le etichette sono piatte, la scelta è bianca col contorno */
 #pannello .riga { min-height: 0; padding: var(--spazio-1) 0; border: 0; }
 #pannello .griglia-etichette { gap: 0; margin-inline: calc(-1 * var(--spazio-2)); }
