@@ -7,6 +7,7 @@ Aggiornato il 29/12/2026.
 - Cambia: barra in due pillole, pannello alto quanto il contenuto, stato a pillola, tutti traslucidi con le stampe che passano sotto; «Posizione» con slider e campo al posto di ‹ ›; «Dettagli» e «Scorciatoie» chiuse all'avvio. Elenco, foto grande, menu e fogli come prima.
 - Annulla in un campo (`storicoTesto` in `pareti.js`): l'annulla del testo di WebKit vale per tutta la pagina, quindi si chiama solo se in quel campo si è scritto qualcosa.
 - «Riduci trasparenza» del Mac: WebKit non ha la media query, lo dice l'app alla pagina (`goTrasparenza`, classe `senza-trasparenza`).
+- Provata su un Mac, app costruita: circa 60 fotogrammi al secondo con 64 e 256 stampe (foto di prova piccole), Annulla nei campi, trascinamento sotto i pannelli, «Posizione», 720×480, chiusura e riapertura. Non provati: «Riduci trasparenza» accesa, foto grandi, VoiceOver, pizzico.
 - Proposte aperte (difetti lasciati):
   - la pagina cade se uno strumento di automazione scrive nel nome di un riquadro attraverso l'accessibilità (2 su 2, mai coi tasti veri); torna all'elenco, dati uguali. Viene da WebKit. Non si sa se succede con VoiceOver
   - nell'elenco delle pareti l'avviso in alto copre la parte alta delle prime schede finché non si chiude; lo stesso sulla parete
