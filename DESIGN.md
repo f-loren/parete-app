@@ -150,7 +150,7 @@ Neutri caldi, un giallo, due tinte per riquadro.
 - **Barra** (#fbfaf7): barra in alto, pannello, barra di stato.
 - **Velo** (#efede7): voce corrente, gruppi, fondo mentre si trascinano file. **Tasto** (#ece9e1): comando secondario, foto che manca.
 - **Grigio** (#575652): testo secondario (6,7:1 sulla tela). **Linea** (#dedad0): separatori. **Bordo** (#8c8a82): tratteggio dell'invito (3,2:1).
-- **Errore** (#b3261e): icona dell'avviso d'errore, «Elimina». **Avviso** (#9a5b00): icona quando la foto grande non si legge.
+- **Errore** (#b3261e): icona dell'avviso d'errore, «Elimina». **Avviso** (#9a5b00): icona quando la foto grande non si legge. **Mancante** (la scritta della tinta rosa di PindotUI): «Non trovato» nel pannello.
 
 ### Buio
 Solo la foto grande: fondo #161617 con puntini #2c2c2e, barra e pannello #1c1c1e, testo #f5f5f7 e #aeaeb2.

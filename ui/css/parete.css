@@ -188,8 +188,6 @@ input { -webkit-user-select: text; user-select: text; }
 /* Parete col menu aperto: contorno di scelta attorno alla scheda */
 .card.target { box-shadow: 0 0 0 2px var(--scelta), var(--ombra-bassa); }
 .more { position: absolute; top: var(--spazio-4); right: var(--spazio-4); opacity: 0; }
-/* è l'ultimo figlio di .card, che gli passa l'angolo in basso: resta tondo (difetto di PindotUI) */
-.more { border-radius: 50% !important; }
 .card:hover .more, .card:focus-within .more, .card.target .more { opacity: 1; }
 
 /* I menu sono div aperti da js/menu.js (niente popover): posto e apertura stanno qui.

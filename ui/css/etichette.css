@@ -57,7 +57,7 @@
 .segno-manca .ic { width: var(--segno-piccolo); height: var(--segno-piccolo); stroke-width: var(--icona-piccola-tratto); }
 .lontano .segno-manca { width: var(--segno-piccolo); height: var(--segno-piccolo); }
 .lontano .segno-manca .ic { width: var(--etichetta-pallino); height: var(--etichetta-pallino); }
-.non-trovato { font-weight: var(--peso-risalto); color: var(--avviso); }
+.non-trovato { font-weight: var(--peso-risalto); color: var(--tinta-rosa-scritta); } /* rosa: mancante (tinte di PindotUI) */
 
 /* I sei colori a pulsanti (.btn con aria-pressed), nel pannello e nel filtro */
 .griglia-etichette { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spazio-1); }
