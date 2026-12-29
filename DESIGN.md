@@ -150,7 +150,7 @@ Neutri caldi, un giallo, due tinte per riquadro.
 - **Barra** (#fbfaf7): barra in alto, pannello, barra di stato.
 - **Velo** (#efede7): voce corrente, gruppi, fondo mentre si trascinano file. **Tasto** (#ece9e1): comando secondario, foto che manca.
 - **Grigio** (#575652): testo secondario (6,7:1 sulla tela). **Linea** (#dedad0): separatori. **Bordo** (#8c8a82): tratteggio dell'invito (3,2:1).
-- **Errore** (#b3261e): icona dell'avviso d'errore, «Elimina». **Avviso** (#9a5b00): icona quando la foto grande non si legge.
+- **Errore** (#b3261e): icona dell'avviso d'errore, «Elimina». **Avviso** (#9a5b00): icona quando la foto grande non si legge. **Mancante** (la scritta della tinta rosa di PindotUI): «Non trovato» nel pannello.
 
 ### Buio
 Solo la foto grande: fondo #161617 con puntini #2c2c2e, barra e pannello #1c1c1e, testo #f5f5f7 e #aeaeb2.
@@ -200,7 +200,7 @@ Alta 52px, color barra, filo sotto. Nome della parete (scrivibile, 500) con acca
 Menu bianco (angoli 8px, largo 260px): una voce per parete con nome e numero di foto, quella aperta su velo e in 500; un filo; Tutte le pareti, Nuova parete, Importa parete. Le pareti scorrono, le tre voci in fondo no.
 
 ### Pulsanti
-- `btn` della libreria: normale, `pri` (giallo), `piccolo` nelle righe, `nudo` (senza fondo) per i comandi dentro una riga. «Rinomina» è un `link`.
+- `btn` della libreria: normale, `pri` (giallo), `piccolo` nelle righe, `nudo` (senza fondo) per i comandi dentro una riga. «Rinomina» è un `link`. Nel pannello i comandi stanno in `comandi`: `nudo`, con icona, uno per riga (78).
 - **«Elimina»:** testo errore su tasto, mai pieno rosso.
 
 ### Elenco delle pareti

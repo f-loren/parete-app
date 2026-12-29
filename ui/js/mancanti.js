@@ -80,13 +80,16 @@ export function creaMancanti({ barra, stampe, avvisa, errore, suCambia }) {
       const riga = nodo("div", "riga");
       riga.append(nodo("dt", "", "Originale"), nodo("dd", "non-trovato", "Non trovato"));
       gruppo.append(riga);
-      const b = nodo("button", "btn", "Ritrova cartella");
+      const b = nodo("button", "btn nudo");
+      b.innerHTML = '<svg class="ic ic-piccola" aria-hidden="true"><use href="pindot/icone.svg#folder"/></svg>Ritrova cartella';
       b.type = "button";
       b.dataset.chiave = "ritrova";
       b.addEventListener("click", ritrova);
+      const comandi = nodo("div", "comandi");
+      comandi.append(b);
       const prima = dove.querySelector(".suggerimento");
-      if (prima) prima.before(gruppo, b);
-      else dove.append(gruppo, b);
+      if (prima) prima.before(gruppo, comandi);
+      else dove.append(gruppo, comandi);
     },
   };
 }

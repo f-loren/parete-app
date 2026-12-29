@@ -79,14 +79,16 @@ const pannello = creaPannello($("pannello"), {
     const uso = document.createElementNS("http://www.w3.org/2000/svg", "use");
     uso.setAttribute("href", "pindot/icone.svg#folder-input");
     ic.append(uso);
-    const b = nodo("button", "btn");
+    const b = nodo("button", "btn nudo");
     b.type = "button";
     b.dataset.chiave = "sposta";
     b.append(ic, "Sposta in riquadro…");
     b.addEventListener("click", () => apriSposta());
+    const comandi = nodo("div", "comandi");
+    comandi.append(b);
     const prima = dove.querySelector(".suggerimento");
-    if (prima) prima.before(b);
-    else dove.append(b);
+    if (prima) prima.before(comandi);
+    else dove.append(comandi);
   },
   annuncia: (testo) => annuncia(testo),
 });
