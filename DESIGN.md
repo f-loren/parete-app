@@ -200,7 +200,7 @@ Alta 52px, color barra, filo sotto. Nome della parete (scrivibile, 500) con acca
 Menu bianco (angoli 8px, largo 260px): una voce per parete con nome e numero di foto, quella aperta su velo e in 500; un filo; Tutte le pareti, Nuova parete, Importa parete. Le pareti scorrono, le tre voci in fondo no.
 
 ### Pulsanti
-- `btn` della libreria: normale, `pri` (giallo), `piccolo` nelle righe, `nudo` (senza fondo) per i comandi dentro una riga. «Rinomina» è un `link`.
+- `btn` della libreria: normale, `pri` (giallo), `piccolo` nelle righe, `nudo` (senza fondo) per i comandi dentro una riga. «Rinomina» è un `link`. Nel pannello i comandi stanno in `comandi`: `nudo`, con icona, uno per riga (78).
 - **«Elimina»:** testo errore su tasto, mai pieno rosso.
 
 ### Elenco delle pareti

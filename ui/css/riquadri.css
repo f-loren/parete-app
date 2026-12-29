@@ -124,7 +124,6 @@
 .campione input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 3px; }
 
 .testa-riquadri { display: flex; align-items: center; justify-content: space-between; gap: var(--spazio-2); }
-.comandi-riquadro { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spazio-2); }
 
 /* Senza scelta: la tabella di cifre, una riga per riquadro (decisione 63). Nel pannello non ha margini suoi, e la
    colonna ferma ha il fondo del pannello.

@@ -4,9 +4,9 @@ Aggiornato il 29/12/2026.
 
 ## Consegna 2026-12-29, 0.2.7
 - Stato: interfaccia su PindotUI 2026.12.14 (77), numero 0.2.7. Nessuna funzione nuova. La 0.2.6 è pubblicata.
-- Cambia alla vista solo questo: icona di «Filtra» (`list-filter` della libreria) e «Non trovato» in rosa invece che marrone.
-- Tolto dall'app: la forma del ⋯ sulle schede e il simbolo del filtro. `.comandi` è diventata `.comandi-riquadro`: la libreria ora usa quel nome.
-- Provato: stili di ogni elemento in 46 schermate, prima e dopo (1280×800 e 720×480, Chromium), uguali salvo le due cose sopra.
+- Cambia alla vista solo questo: comandi del pannello a destra in riga, senza fondo e con l'icona (78); icona di «Filtra» (`list-filter` della libreria) e «Non trovato» in rosa invece che marrone.
+- Tolto dall'app: la forma del ⋯ sulle schede e il simbolo del filtro, la griglia `.comandi` (la libreria ora usa quel nome per i comandi in riga).
+- Provato: stili di ogni elemento in 46 schermate, prima e dopo (1280×800 e 720×480, Chromium), uguali salvo le tre cose sopra.
 - Proposte aperte (difetti lasciati):
   - la pagina cade se uno strumento di automazione scrive nel nome di un riquadro attraverso l'accessibilità (2 su 2, mai coi tasti veri); torna all'elenco, dati uguali. Viene da WebKit. Non si sa se succede con VoiceOver
   - nell'elenco delle pareti l'avviso in alto copre la parte alta delle prime schede finché non si chiude
@@ -44,7 +44,7 @@ Aggiornato il 29/12/2026.
 - **Dati vecchi**: la 0.1 non apre più i dati della 0.2 (database alla versione 4). Prima di installare su un altro Mac si copiano.
 - Wails: dal motore mai `ExecJS` né `InvokeSync`, che aspettano il thread principale; mai `ToggleMaximise`, che toglie la misura minima. Versione fissa: se si aggiorna, si riprova l'uscita dal Dock e si rifanno le prove della parte Mac e dell'aggiornamento. L'uscita dal Dock non passa da `OnShutdown`: ciò che deve succedere alla fine sta in `goFine` (`app/finestra_darwin.go`).
 - La y dei semafori si legge una volta sola: AppKit la cambia a ogni ridimensionamento.
-- `ui/pindot/` si aggiorna con `strumenti/copia.sh` di f-loren/PindotUI, mai a mano. `ui/pindot/pindot.js` non si carica: cambierebbe la chiusura delle finestre. A ogni versione nuova si controllano gli scontri fra nomi di classe (nella 2026.12.9 `.parole`, ora `.foto-parole` nell'app; nella 2026.12.14 `.comandi`, ora `.comandi-riquadro`).
+- `ui/pindot/` si aggiorna con `strumenti/copia.sh` di f-loren/PindotUI, mai a mano. `ui/pindot/pindot.js` non si carica: cambierebbe la chiusura delle finestre. A ogni versione nuova si controllano gli scontri fra nomi di classe (nella 2026.12.9 `.parole`, ora `.foto-parole` nell'app; nella 2026.12.14 `.comandi`, ora il pezzo della libreria).
 - Chi cambia la forma dei dati aggiunge una migrazione e una prova che apre un database della versione prima (`test/db/`).
 - `image-rendering: -webkit-optimize-contrast` in `parete.css` non si toglie: senza, lo zoom con 500 foto rallenta.
 - Foto oltre 2^26 punti: lo schiacciamento si vede solo nell'app vera, non nel WebKit di Playwright. Una prova verde lì non basta.

@@ -134,7 +134,7 @@ Mac (Go, Wails 3)                              poi: server (v0.3)
 - **v0.2.4 (Mac)**: restyling su PindotUI 2026.12.10 (74) e tre piccole correzioni (`Formato` senza virgola senza originale, giro `Tab` nella finestra di errore di Esporta, finestre sotto i semafori a `720×480`).
 - **v0.2.5 (Mac)**: correzioni (`Esc` nelle finestre a schermo intero, `Invio` in Esporta dopo un clic, avvisi sopra il pannello, «Ritrova cartella» nell'esito); nessuna funzione nuova.
 - **v0.2.6 (Mac)**: ricerca e installazione delle versioni nuove dalle «Informazioni» (75), §19.
-- **v0.2.7 (Mac)**: PindotUI 2026.12.14 (77); nessuna funzione nuova.
+- **v0.2.7 (Mac)**: PindotUI 2026.12.14 (77) e comandi in riga nel pannello (78); nessuna funzione nuova.
 - **v0.3 (server)**: la stessa pagina su un server; foto da un archivio comune; pareti personali e «mostra agli altri»; ricerca a parole con Archivista server.
 - **Dopo**: parete condivisa in tempo reale; pile; trascinare dai risultati di Archivista (quando Archivista avrà Cerca e il trascinamento fuori); passaggio diretto a un programma di impaginazione; RAW.
 

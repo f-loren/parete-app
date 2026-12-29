@@ -333,7 +333,7 @@
   <template id="t-p-stampa">
     <h2 class="scheda-t">Stampa selezionata</h2>
     <div class="anteprima-cornice"><img class="anteprima" alt=""></div>
-    <button type="button" class="btn" data-chiave="grande" title="Foto grande (Spazio o doppio clic)"><svg class="ic ic-piccola" aria-hidden="true"><use href="pindot/icone.svg#image"/></svg>Foto grande</button>
+    <div class="comandi"><button type="button" class="btn nudo" data-chiave="grande" title="Foto grande (Spazio o doppio clic)"><svg class="ic ic-piccola" aria-hidden="true"><use href="pindot/icone.svg#image"/></svg>Foto grande</button></div>
     <dl class="gruppo">
       <div class="riga"><dt>File</dt><dd data-dato="file"></dd></div>
       <div class="riga"><dt>Riquadro</dt><dd data-dato="riquadro"></dd></div>
@@ -358,9 +358,9 @@
     <label class="fld campo"><span class="fld-l">Nome</span><input class="inp" data-chiave="nome" maxlength="120" spellcheck="false" autocomplete="off"></label>
     <fieldset class="fld colori"><legend class="fld-l">Colore</legend></fieldset>
     <fieldset class="fld misure"><legend class="fld-l">Misura delle stampe</legend><div class="choice"></div></fieldset>
-    <div class="comandi-riquadro">
-      <button type="button" class="btn" data-chiave="sfoglia">Sfoglia</button>
-      <button type="button" class="btn" data-chiave="esporta" title="Esporta (⌘E)">Esporta</button>
+    <div class="comandi">
+      <button type="button" class="btn nudo" data-chiave="sfoglia"><svg class="ic ic-piccola" aria-hidden="true"><use href="pindot/icone.svg#images"/></svg>Sfoglia</button>
+      <button type="button" class="btn nudo" data-chiave="esporta" title="Esporta (⌘E)"><svg class="ic ic-piccola" aria-hidden="true"><use href="pindot/icone.svg#download"/></svg>Esporta</button>
     </div>
     <p class="suggerimento hint"><kbd>⌫</kbd> elimina il riquadro: le stampe restano sulla parete.</p>
   </template>

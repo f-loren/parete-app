@@ -82,6 +82,7 @@ Alla fine dell'analisi: SPEC della v0.1 per il Mac (tavolo, riquadri, etichette,
 | 75 | 27/12 | versioni | Nelle «Informazioni» dell'app si cercano e si installano le versioni nuove. La ricerca parte da sola quando si apre la finestra; scaricare e installare è sempre un gesto. Le versioni sono firmate: l'app rifiuta un file con una firma diversa | 27/12 |
 | 76 | 27/12 | repository | Il codice sta in un repository pubblico, senza storia precedente. Commit, richieste, note e decisioni non contengono nomi di persone, luoghi, macchine né collegamenti a conversazioni | 27/12, schede; supera 44 |
 | 77 | 29/12 | aspetto | L'interfaccia passa a PindotUI 2026.12.14 con le scelte di prima (72-74) invariate. Le tinte di stato hanno il significato della libreria: «Non trovato», di una foto mancante, è in rosa | 29/12 |
+| 78 | 29/12 | aspetto | Nel pannello a destra i comandi («Foto grande», «Ritrova cartella», «Sposta in riquadro…», «Sfoglia», «Esporta») sono «comandi in riga» della libreria: senza fondo, con l'icona, uno per riga | 29/12, scheda con le due schermate a confronto; precisa 74 |
 
 ## Alternative scartate
 | alternativa | perché no | decisione |
