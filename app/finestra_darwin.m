@@ -160,6 +160,10 @@ void ingrandisci_finestra(void) {
   if (!(finestra.styleMask & NSWindowStyleMaskFullScreen)) [finestra zoom:nil];
 }
 
+bool senza_trasparenza(void) {
+  return NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceTransparency;
+}
+
 void prepara_finestra(void *nativa, int larghezza, int altezza, int minima_larghezza, int minima_altezza) {
   @autoreleasepool {
     finestra = (__bridge NSWindow *)nativa;
@@ -197,6 +201,11 @@ void prepara_finestra(void *nativa, int larghezza, int altezza, int minima_largh
                                                                 object:nil
                                                                  queue:nil
                                                             usingBlock:^(NSNotification *n) { goDisco(); }];
+    [NSWorkspace.sharedWorkspace.notificationCenter
+        addObserverForName:NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification
+                    object:nil
+                     queue:nil
+                usingBlock:^(NSNotification *n) { goTrasparenza(); }];
     // «Esci» dal Dock e lo spegnimento non passano dalla chiusura di Wails: l'ultimo momento è questo.
     [NSNotificationCenter.defaultCenter addObserverForName:NSApplicationWillTerminateNotification
                                                     object:nil

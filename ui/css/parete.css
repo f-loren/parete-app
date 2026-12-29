@@ -1,9 +1,23 @@
 /* Parete: il posto dei pezzi di PindotUI (pindot/) e ciò che è solo di Parete: la tela a puntini, le stampe, le
    maniglie, la striscia, il contorno di scelta azzurro. Pezzi, colori, carattere e misure dei comandi stanno in pindot/.
-   «Tela ferma» (decisioni 60-63): barra, pannello e barra di stato fermi e attaccati. Scura solo la foto grande. */
+   «Vetro» (decisione 79): sulla parete barra, pannello e stato sono pannelli traslucidi e le stampe ci passano sotto.
+   Scura solo la foto grande. */
 
 :root {
-  --barra: var(--riga-sopra);   /* barra in alto, pannello, barra di stato */
+  --barra: var(--riga-sopra);   /* barra e stato nell'elenco */
+
+  /* «Vetro» (79): i pannelli sulla parete */
+  --vetro-trasparenza: 24%;
+  --vetro: color-mix(in srgb, var(--superficie) calc(100% - var(--vetro-trasparenza)), transparent);
+  --vetro-sfocatura: 24px;
+  --vetro-saturazione: 1.5;
+  --vetro-ombra: inset 0 0 0 1px rgba(255, 255, 255, .55), 0 0 0 1px rgba(40, 30, 20, .05), 0 10px 32px rgba(40, 30, 20, .08);
+  --vetro-grigio: #45443f;      /* il grigio della libreria sopra una foto quasi nera scende a 4,2:1 */
+  --vetro-velo: rgba(28, 27, 25, .06);   /* i fondi al passaggio, che sul vetro restano trasparenti */
+  --vetro-tasto: rgba(28, 27, 25, .08);
+  --vetro-margine: 8px;         /* dal bordo della finestra */
+  --vetro-sopra: 6px;           /* la pillola di 40 ha il centro dei semafori */
+  --vetro-angolo: 20px;
   --scelta: rgba(63, 184, 214, .8); /* scelta, maniglie e guide: azzurro chiaro, velato (51) */
   --scelta-velo: rgba(63, 184, 214, .12);
 
@@ -66,7 +80,8 @@
   --insp-etichetta-w: 76px;
   --palco-margine: 24px;
   --riga-dato-h: 36px;
-  --anteprima-h: 130px;
+  --anteprima-h: 166px;
+  --posto-campo-w: 48px;       /* «Posizione»: tre cifre */
 
   /* angoli delle cose di Parete; quelli dei pezzi li dà la libreria */
   --radius-maniglia: 2px;       /* maniglie e quadratini del colore */
@@ -103,8 +118,8 @@ input { -webkit-user-select: text; user-select: text; }
 ::selection { background: var(--inchiostro); color: var(--superficie); }
 .sprite { position: absolute; width: 0; height: 0; }
 
-/* Finestra: barra, contenuto e barra di stato. La tela ha i puntini; barra e pannello sono pieni e fermi (niente
-   sfocature: costano a ogni fotogramma). La parete (#parete) resta nella sua zona della griglia: puntatore, bordi e
+/* Finestra: barra, contenuto e barra di stato. La tela ha i puntini. Sulla parete barra, pannello e stato le stanno
+   sopra (in fondo al foglio, «Vetro»), ma la zona della griglia di #parete resta la zona libera: puntatore, bordi e
    misure della vista contano solo quella. */
 .window {
   position: relative; display: flex; flex-direction: column; height: 100%;
@@ -349,7 +364,7 @@ span.e-foto { display: grid; place-items: center; background: var(--tasto); font
 .palco canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .palco.si-muove { cursor: grab; }
 .palco.presa { cursor: grabbing; }
-/* Pannello a destra, attaccato alla finestra: un filo a sinistra (decisione 60) */
+/* Pannello a destra: questa è la forma nella foto grande, attaccata con un filo; sulla parete è «Vetro» */
 .ispettore {
   display: flex; flex-direction: column; gap: var(--spazio-3); min-width: 0; min-height: 0; overflow: auto;
   padding: var(--spazio-4); background: var(--barra); border-left: 1px solid var(--linea);
@@ -398,7 +413,7 @@ kbd { font: var(--peso-risalto) var(--corpo-didascalia)/1 var(--font); padding: 
 .ghosts .mat:nth-child(3) { left: calc(2 * var(--fantasma-passo)); transform: rotate(5deg); }
 .ghosts .slot { display: block; width: var(--photo-w); height: var(--photo-h); border: 1.5px dashed var(--bordo-controllo); background: var(--tasto); }
 
-/* Barra di stato: solo testo */
+/* Barra di stato: solo testo (sulla parete è una pillola, «Vetro») */
 .status {
   display: flex; align-items: center; gap: var(--spazio-4); height: var(--status-h); flex: none; padding: 0 var(--spazio-5);
   background: var(--barra); border-top: 1px solid var(--linea);
@@ -414,8 +429,65 @@ kbd { font: var(--peso-risalto) var(--corpo-didascalia)/1 var(--font); padding: 
   font-weight: var(--peso-risalto);
 }
 
+/* «Vetro» (79), solo sulla parete. La fascia in alto è trasparente ma resta intera e riceve il puntatore: da lì si
+   sposta la finestra. Le stampe passano sotto i pannelli perché #parete ha un bordo trasparente largo quanto loro,
+   con margini negativi uguali: clientWidth, clientHeight e ResizeObserver restano la zona libera. */
+.window[data-vista="parete"] { overflow: clip; }
+.window[data-vista="parete"] > .bar.toolbar {
+  position: relative; padding: var(--vetro-sopra) var(--vetro-margine); background: none; border-bottom: 0; pointer-events: auto;
+}
+.window[data-vista="parete"] :is(.bar-nav, .acts, .avanzamento, #pannello, .status) {
+  background: var(--vetro); box-shadow: var(--vetro-ombra);
+  -webkit-backdrop-filter: blur(var(--vetro-sfocatura)) saturate(var(--vetro-saturazione));
+  backdrop-filter: blur(var(--vetro-sfocatura)) saturate(var(--vetro-saturazione));
+  --grigio: var(--vetro-grigio); --velo: var(--vetro-velo); --riga-sopra: var(--vetro-velo); --indietro-sopra: var(--vetro-velo); --tasto: var(--vetro-tasto);
+}
+.window[data-vista="parete"] .bar.toolbar > :is(.bar-nav, .acts, .avanzamento) {
+  height: calc(var(--bar-h) - 2 * var(--vetro-sopra)); min-height: 0; margin: 0; border-radius: var(--pillola-angolo);
+}
+.window[data-vista="parete"] .bar.toolbar > .bar-nav { flex: 0 1 auto; margin-right: auto; padding: 0 var(--spazio-4); }
+.window[data-vista="parete"] .bar.toolbar > .acts { padding: var(--spazio-1); }
+.window[data-vista="parete"] .bar.toolbar > .avanzamento { justify-content: center; width: calc(var(--avanzamento-w) + 2 * var(--spazio-3)); padding: 0 var(--spazio-3); }
+/* i semafori stanno sulla pillola: il nome comincia alla stessa distanza dal bordo della finestra */
+.semafori .window[data-vista="parete"] .bar.toolbar > .bar-nav { padding-left: calc(var(--semafori-w) - var(--vetro-margine)); }
+
+.window[data-vista="parete"] #parete {
+  --sotto-stato: calc(var(--status-h) + 2 * var(--vetro-margine));
+  overflow: visible; border: 0 solid transparent; border-width: var(--bar-h) 0 var(--sotto-stato);
+  margin: calc(-1 * var(--bar-h)) 0 calc(-1 * var(--sotto-stato));
+}
+.window[data-vista="parete"] .content:has(> #pannello:not([hidden])) > #parete {
+  --sotto-pannello: calc(var(--insp-w) + var(--vetro-margine));
+  border-right-width: var(--sotto-pannello); margin-right: calc(-1 * var(--sotto-pannello));
+}
+/* alto quanto ciò che dice; oltre la zona libera scorre */
+.window[data-vista="parete"] #pannello {
+  position: relative; z-index: var(--livello-barra); align-self: start; max-height: 100%; margin-right: var(--vetro-margine);
+  padding: var(--spazio-4) var(--spazio-5) var(--spazio-5); border: 0; border-radius: var(--vetro-angolo); scrollbar-width: thin;
+}
+.window[data-vista="parete"] > .status {
+  position: relative; z-index: var(--livello-barra); width: fit-content; max-width: calc(100% - 2 * var(--vetro-margine));
+  margin: var(--vetro-margine); padding: 0 var(--spazio-3); border: 0; border-radius: var(--pillola-angolo);
+}
+.window[data-vista="parete"] .status .live { flex: 0 1 auto; }
+.window[data-vista="parete"] .status .live:empty { position: absolute; } /* non display:none: l'annuncio si perderebbe */
+.window[data-vista="parete"] ~ #fotogrammi { bottom: var(--vetro-margine); } /* accanto allo stato, non sul pannello */
+/* meno trasparenza o più contrasto: fondo pieno, senza sfocatura */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  :root { --vetro-trasparenza: 0%; }
+  .window[data-vista="parete"] :is(.bar-nav, .acts, .avanzamento, #pannello, .status) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+/* «Riduci trasparenza» del Mac: WebKit non ha la media query, lo dice l'app (js/ponte.js) */
+.senza-trasparenza { --vetro-trasparenza: 0%; }
+.senza-trasparenza .window[data-vista="parete"] :is(.bar-nav, .acts, .avanzamento, #pannello, .status) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* i colori forzati tolgono le ombre: il contorno dice dove finisce il pannello */
+@media (forced-colors: active) {
+  .window[data-vista="parete"] :is(.bar-nav, .acts, .avanzamento, #pannello, .status) { outline: 1px solid CanvasText; outline-offset: -1px; }
+}
+
 @media (max-width: 1099px) {
   .title p { display: none; }
+  .window[data-vista="parete"] .bar.toolbar > .bar-nav { padding-right: var(--spazio-1); } /* finisce con la freccina */
 }
 /* La finestra scende fino a 720, e sotto i 760 la libreria passa alla barra del telefono (comandi in basso, col suo
    posto in fondo alla pagina): Parete la tiene com'è. */

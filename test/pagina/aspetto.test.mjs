@@ -1,7 +1,7 @@
 // Aspetto «Tela ferma» (SPEC §18): il menu delle pareti, la parete da lontano, il posto dei semafori.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { apri, dalMenu } from "./comune.mjs";
+import { apri, dalMenu, libera } from "./comune.mjs";
 
 const ora = Date.now();
 const foto = (id) => ({ id, w: 6000, h: 4000, nome: `DSC_${1000 + id}.jpg`, chiave: `${id}-1-2` });
@@ -245,12 +245,20 @@ test("sotto il 50% nome e conto stanno sopra il riquadro, a misura fissa: Riordi
 
 test("il posto dei semafori c'è solo dentro l'app, e a schermo intero non c'è", async () => {
   const p = await parete();
-  const barre = () => p.locator(".toolbar").evaluateAll((t) => t.map((e) => [e.hasAttribute("data-sposta"), getComputedStyle(e).paddingLeft]));
+  // Sulla parete il nome parte a 84 dal bordo della finestra, con la pillola sotto i semafori (79); nella foto
+  // grande è la barra ad avere il margine. Tutte e due le barre spostano la finestra.
+  const barre = () => p.evaluate(() => {
+    const [parete, grande] = document.querySelectorAll(".toolbar");
+    const sinistra = (s) => parete.querySelector(s).getBoundingClientRect().left;
+    return { quante: document.querySelectorAll(".toolbar[data-sposta]").length, pillola: sinistra(".bar-nav"), nome: sinistra("#nome"), grande: getComputedStyle(grande).paddingLeft };
+  });
   const fuori = await barre();
-  assert.equal(fuori.length, 2); // la parete e la foto grande
-  assert.deepEqual(fuori.map(([regione, largo]) => [regione, largo === "84px"]), [[true, false], [true, false]]);
+  assert.equal(fuori.quante, 2); // la parete e la foto grande
+  assert.equal(fuori.pillola, 8);
+  assert.ok(fuori.nome < 24, `${fuori.nome}`);
+  assert.notEqual(fuori.grande, "84px");
   await p.evaluate(() => window.finto.semafori(true));
-  assert.deepEqual(await barre(), [[true, "84px"], [true, "84px"]]);
+  assert.deepEqual(await barre(), { quante: 2, pillola: 8, nome: 84, grande: "84px" });
   await p.evaluate(() => window.finto.semafori(false));
   assert.deepEqual(await barre(), fuori);
 });
@@ -321,7 +329,7 @@ test("durante un trascinamento vero un tasto non vale come rilascio", async () =
 
 /** Lo zoom voluto, con ⌃rotella (il pizzico) al centro della tela. */
 async function zoomA(p, z) {
-  const t = await p.locator("#parete").boundingBox();
+  const t = await libera(p);
   const ora_ = await p.locator(".mondo").evaluate((m) => new DOMMatrix(m.style.transform).a);
   await p.mouse.move(t.x + t.width / 2, t.y + t.height / 2);
   await p.keyboard.down("Control");
@@ -466,7 +474,7 @@ test("da lontano un riquadro ridimensionato porta con sé nome e conto, e chi si
 
 test("il doppio clic sulla barra della finestra non apre nulla, neanche sopra una stampa appena cliccata", async () => {
   const p = await parete();
-  const tela = await p.locator("#parete").boundingBox();
+  const tela = await libera(p);
   const stampa1 = () => p.locator('.stampa[data-id="1"]').boundingBox();
   // Con due dita la parete sale, finché la stampa passa sotto il filo della barra.
   await p.mouse.move(700, 600);

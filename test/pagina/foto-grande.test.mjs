@@ -1,7 +1,7 @@
 // La foto grande e il carosello (SPEC §17): doppio clic, serie e tutta la parete, striscia, 100% e copia intera.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { apri } from "./comune.mjs";
+import { apri, libera } from "./comune.mjs";
 
 const foto = (id, w = 6000, h = 4000) => ({ id, w, h, nome: `DSC_${1000 + id}.jpg`, chiave: `${id}-1-2` });
 const stampa = (id, x, y, di = id) => ({ id, foto: di, x, y, w: 142, h: 98, angolo: 1 });
@@ -88,7 +88,7 @@ test("doppio clic anche quando il primo clic apre il pannello sopra la stampa", 
   const p = await parete({ stampe: [stampa(1, 0, 0), stampa(2, 1500, 0)], riquadri: [] });
   await p.keyboard.press("Meta+0");
   await fotogramma(p);
-  const tela = await p.locator("#parete").boundingBox(), b = await una(p, 2).boundingBox();
+  const tela = await libera(p), b = await una(p, 2).boundingBox();
   assert.ok(b.x + b.width > tela.x + tela.width - 280, "la stampa sta dove comparirà il pannello");
   await p.mouse.dblclick(b.x + b.width / 2, b.y + b.height / 2);
   assert.equal(await aperta(p), 1);

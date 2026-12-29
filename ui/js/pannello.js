@@ -14,8 +14,11 @@ const clona = (id) => document.getElementById(id).content.cloneNode(true);
 export function creaPannello(pannello, { scheda, suCambia, suScegli, suEsporta, suGrande, suSfoglia, suStampe = () => {}, annuncia = () => {} }) {
   const $ = (quale) => pannello.querySelector(quale);
   let vista = "", turno = 0;
+  let dati = null; // quelli della parete aperta: sempre lo stesso oggetto (STATO.md)
   let daTasto = false; // da tastiera niente scivola (DESIGN.md)
-  pannello.addEventListener("keydown", () => { daTasto = true; }, true);
+  let pressione = 0; // un tasto tenuto sullo slider è un passo solo di Annulla, come le frecce sulla parete
+  const aperte = {}; // «Dettagli» e «Scorciatoie» restano come le si è lasciate finché l'app è aperta
+  pannello.addEventListener("keydown", (e) => { daTasto = true; if (!e.repeat) pressione++; }, true);
   pannello.addEventListener("pointerdown", () => { daTasto = false; }, true);
 
   /** Un gruppo di scelte esclusive: pallini veri, così frecce e VoiceOver vengono da sé. */
@@ -34,6 +37,51 @@ export function creaPannello(pannello, { scheda, suCambia, suScegli, suEsporta, 
       return etichetta;
     }));
   }
+  /** La posizione nella serie: slider e campo dicono lo stesso numero; si scrive a numero scelto, non mentre si trascina. */
+  function posto(s, q) {
+    // Riletti ogni volta: i dati possono cambiare senza che il pannello si rifaccia, mentre si scrive o si preme.
+    const adesso = () => {
+      const serie = disposte(dati).riquadri.find((r) => r.serie.includes(s.id))?.serie ?? q.serie;
+      return { n: serie.length, ora: Math.max(0, serie.indexOf(s.id)) + 1 };
+    };
+    const riga = $(".posto"), campo = $("[data-chiave=posto-campo]"), slider = $("[data-chiave=posto]");
+    riga.classList.add(`c-${q.colore}`);
+    const nome = $('[data-dato="riquadro"]');
+    nome.textContent = nome.title = q.nome;
+    const mostra = (a, { n } = adesso()) => {
+      $('[data-dato="di"]').textContent = `di ${numero.format(n)}`;
+      campo.max = slider.max = n;
+      campo.disabled = slider.disabled = n === 1;
+      slider.style.setProperty("--p", n > 1 ? (a - 1) / (n - 1) : 0);
+      slider.setAttribute("aria-valuetext", `${a} di ${n}`);
+    };
+    const scrivi = (a) => {
+      // `defaultValue` è il numero scritto nei dati: se il campo è diverso, lo si sta scrivendo.
+      mostra(a); // prima il massimo, se no lo slider taglia il numero
+      campo.value = campo.defaultValue = slider.value = a;
+    };
+    scrivi(adesso().ora);
+    /** `dopo`: dal campo il fuoco può stare passando al controllo seguente, che non va tolto di sotto. */
+    const vai = (voluto, dopo) => {
+      const { n, ora } = adesso();
+      const a = Number.isNaN(voluto) ? ora : Math.min(n, Math.max(1, Math.round(voluto)));
+      scrivi(a);
+      if (a === ora) return;
+      suCambia((d) => spostaDi(d, s.id, a - ora, 0), { dopo, scivola: !daTasto, gruppo: daTasto ? `posto-${pressione}` : undefined });
+      annuncia(`Riquadro ${q.nome}, foto ${a} di ${n}`);
+    };
+    slider.addEventListener("input", () => { campo.value = campo.defaultValue = slider.value; mostra(Number(slider.value)); });
+    slider.addEventListener("change", () => vai(Number(slider.value)));
+    campo.addEventListener("change", () => vai(campo.value === "" ? NaN : Number(campo.value), true));
+    campo.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      scrivi(adesso().ora);
+      campo.blur();
+    });
+    // Un campo lasciato vuoto non sempre dice «change»: torna comunque al numero che vale.
+    campo.addEventListener("blur", () => { if (campo.value === "") scrivi(adesso().ora); });
+  }
   const testo = (nome, valore) => {
     const el = $(`[data-dato="${nome}"]`);
     el.textContent = valore ?? "";
@@ -47,28 +95,15 @@ export function creaPannello(pannello, { scheda, suCambia, suScegli, suEsporta, 
     const img = $(".anteprima");
     if (f) {
       img.alt = `Anteprima di ${f.nome}`;
+      if (f.w && f.h) img.style.setProperty("--r", f.w / f.h); // il posto c'è prima che arrivi: lo slider sotto non salta
       img.src = indirizzo(f, "miniatura");
     } else $(".anteprima-cornice").hidden = true;
     $("[data-chiave=grande]").addEventListener("click", () => suGrande(s.id));
     testo("file", f?.nome ?? "Foto");
-    testo("riquadro", q ? q.nome : "Nessuno, è sparsa");
     if (q) {
-      const el = $('[data-dato="riquadro"]');
-      const pallino = document.createElement("span");
-      pallino.className = "swatch";
-      el.classList.add(`c-${q.colore}`);
-      el.prepend(pallino);
-      testo("posizione", `${s.posto + 1} di ${q.serie.length}`);
+      posto(s, q);
       testo("uscita", nomeUscita(q.nome, s.posto, q.serie.length, f?.nome));
-      for (const b of pannello.querySelectorAll("[data-passo]")) {
-        const passo = Number(b.dataset.passo);
-        b.disabled = !q.serie[s.posto + passo];
-        b.addEventListener("click", () => {
-          suCambia((d) => spostaDi(d, s.id, passo, 0));
-          annuncia(`Riquadro ${q.nome}, foto ${s.posto + passo + 1} di ${q.serie.length}`);
-        });
-      }
-    }
+    } else testo("riquadro", "Nessuno, è sparsa");
     testo("scatto", "");
     testo("formato", "");
     const mio = turno;
@@ -140,7 +175,8 @@ export function creaPannello(pannello, { scheda, suCambia, suScegli, suEsporta, 
   return {
     /** `stato` è {dati, stampe: gli id scelti, riquadro: quello scelto}, o null fuori da una parete. */
     mostra(stato) {
-      const d = stato && disposte(stato.dati);
+      dati = stato?.dati ?? null;
+      const d = stato && disposte(dati);
       const scelte = d ? d.stampe.filter((s) => stato.stampe.has(s.id)) : [];
       const scelto = d?.riquadri.find((q) => q.id === stato.riquadro);
       let nuova = "";
@@ -149,11 +185,13 @@ export function creaPannello(pannello, { scheda, suCambia, suScegli, suEsporta, 
       else if (scelte.length) nuova = "molte";
       else if (d?.riquadri.length) nuova = "tutti";
       const attivo = pannello.contains(document.activeElement) ? document.activeElement : null;
-      // Chi sta scrivendo il nome non si trova il campo rifatto sotto le dita.
-      if (attivo?.dataset.chiave?.startsWith("nome") && nuova === vista) return;
+      // Chi sta scrivendo il nome o la posizione non si trova il campo rifatto sotto le dita.
+      const scrive = attivo?.dataset.chiave?.startsWith("nome") || (attivo?.type === "number" && attivo.value !== attivo.defaultValue);
+      if (scrive && nuova === vista) return;
       const chiave = attivo?.dataset.chiave;
       vista = nuova;
       turno++;
+      for (const d of pannello.querySelectorAll("details[data-sezione]")) aperte[d.dataset.sezione] = d.open;
       pannello.replaceChildren();
       pannello.hidden = !nuova;
       if (scelto) riquadro(scelto);
@@ -163,9 +201,13 @@ export function creaPannello(pannello, { scheda, suCambia, suScegli, suEsporta, 
         $("h2").textContent = `${numero.format(scelte.length)} stampe selezionate`;
       } else if (nuova) tutti(d.riquadri);
       if (!scelto && scelte.length) suStampe(pannello, scelte);
-      if (!chiave) return;
-      const dopo = $(`[data-chiave="${chiave}"]`);
-      (dopo?.disabled ? $(".passi button:not(:disabled)") : dopo)?.focus();
+      const aiuti = pannello.querySelectorAll(".suggerimento");
+      if (aiuti.length) {
+        pannello.append(clona("t-scorciatoie"));
+        $("[data-sezione=scorciatoie] .sezione-c").append(...aiuti);
+      }
+      for (const d of pannello.querySelectorAll("details[data-sezione]")) d.open = Boolean(aperte[d.dataset.sezione]);
+      if (chiave) $(`[data-chiave="${chiave}"]`)?.focus();
     },
   };
 }

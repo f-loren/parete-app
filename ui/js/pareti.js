@@ -84,11 +84,7 @@ const pannello = creaPannello($("pannello"), {
     b.dataset.chiave = "sposta";
     b.append(ic, "Sposta in riquadro…");
     b.addEventListener("click", () => apriSposta());
-    const comandi = nodo("div", "comandi");
-    comandi.append(b);
-    const prima = dove.querySelector(".suggerimento");
-    if (prima) prima.before(comandi);
-    else dove.append(comandi);
+    dove.querySelector("[data-innesto]").append(b);
   },
   annuncia: (testo) => annuncia(testo),
 });
@@ -631,11 +627,35 @@ function storico(azione) {
   annuncia(azione === "annulla" ? "Annullato" : "Ripetuto");
 }
 
-/** Le voci del menu (app/menu_darwin.go). In un campo Annulla, Ripeti e Seleziona tutto valgono per il suo testo. */
+// L'annulla del testo di WebKit vale per tutta la pagina: dove non si è scritto nulla cambierebbe un altro campo.
+// `base` è il testo da cui si è partiti, `ultimo` quello dell'ultimo tasto: se il campo dice altro, l'ha scritto il codice.
+const scritto = { campo: null, base: "", ultimo: "", annullato: false };
+const riparti = (campo) => Object.assign(scritto, { campo, base: campo.value, ultimo: campo.value, annullato: false });
+addEventListener("focusin", ({ target }) => { if (target !== scritto.campo && target.matches?.(SCRIVE)) riparti(target); });
+addEventListener("focusout", ({ target }) => { if (document.activeElement !== target) scritto.campo = null; }); // non quando si cambia app
+addEventListener("beforeinput", ({ target }) => { if (target === scritto.campo && target.value !== scritto.ultimo) riparti(target); });
+addEventListener("input", ({ target }) => { if (target === scritto.campo) scritto.ultimo = target.value; });
+// «Posizione» tiene il fuoco anche dopo Invio: da lì il numero è confermato.
+addEventListener("change", ({ target }) => { if (target === scritto.campo && target.id === "posto-campo") riparti(target); });
+
+/** Annulla o Ripeti del testo, se nel campo col fuoco c'è qualcosa da annullare o ripetere. */
+function storicoTesto(nome) {
+  const { campo, base, ultimo, annullato } = scritto;
+  if (!campo || campo !== document.activeElement || campo.value !== ultimo) return false;
+  if (!(nome === "annulla" ? campo.value !== base : annullato)) return false;
+  document.execCommand(nome === "annulla" ? "undo" : "redo");
+  if (nome === "annulla") scritto.annullato = true;
+  return true;
+}
+
+/** Le voci del menu (app/menu_darwin.go). In un campo Annulla, Ripeti e Seleziona tutto valgono prima per il suo testo. */
 function comando(nome) {
   const scrive = document.activeElement?.matches(SCRIVE);
   if (nome === "annulla" || nome === "ripeti" || nome === "tutto") {
-    if (scrive) document.execCommand({ annulla: "undo", ripeti: "redo", tutto: "selectAll" }[nome]);
+    if (scrive && nome === "tutto") document.execCommand("selectAll");
+    else if (scrive && nome !== "tutto" && storicoTesto(nome)) return;
+    // Un nome fermo non annulla nulla; «Posizione» tiene il fuoco dopo aver spostato la stampa, e lì vale la parete.
+    else if (scrive && document.activeElement.id !== "posto-campo") return;
     else if (modale() || !aperta) return;
     else if (nome === "tutto") tela.scegliTutte();
     else if (!tela.annullaGesto()) storico(nome);
@@ -1100,7 +1120,7 @@ document.addEventListener("keydown", (e) => {
     e.preventDefault();
     chiudiMenu();
   }
-  if (e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === "z" && aperta && !e.target.closest(SCRIVE) && !modale()) {
+  if (e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === "z" && aperta && !modale()) {
     e.preventDefault(); // anche senza passi: l'Annulla di macOS qui non c'entra
     comando(e.shiftKey ? "ripeti" : "annulla");
   }

@@ -2,21 +2,20 @@
 
 Aggiornato il 29/12/2026.
 
-## Consegna 2026-12-29, 0.2.7
-- Stato: interfaccia su PindotUI 2026.12.14 (77), numero 0.2.7. Nessuna funzione nuova. La 0.2.6 è pubblicata.
-- Cambia alla vista solo questo: comandi del pannello a destra in riga, senza fondo e con l'icona (78); icona di «Filtra» (`list-filter` della libreria) e «Non trovato» in rosa invece che marrone.
-- Tolto dall'app: la forma del ⋯ sulle schede e il simbolo del filtro, la griglia `.comandi` (la libreria ora usa quel nome per i comandi in riga).
-- Provato: stili di ogni elemento in 46 schermate, prima e dopo (1280×800 e 720×480, Chromium), uguali salvo le tre cose sopra.
-- Provata su un Mac l'app costruita da GitHub, con dati separati: comandi in riga (fondo al passaggio, fuoco, spenti), ⋯ tondo, ricerca, Filtra, esportazione vera, foto grande, foto mancante, 720×480, uscita e riapertura con dati uguali.
-- Non provato: premere «Ritrova cartella» e «Sposta in riquadro…» nell'app costruita.
+## Consegna 2026-12-29, 0.2.8
+- Stato: «Vetro» nella schermata della parete (79), numero 0.2.8. La 0.2.7 è pubblicata e l'aggiornamento dalla 0.2.6 è provato.
+- Cambia: barra in due pillole, pannello alto quanto il contenuto, stato a pillola, tutti traslucidi con le stampe che passano sotto; «Posizione» con slider e campo al posto di ‹ ›; «Dettagli» e «Scorciatoie» chiuse all'avvio. Elenco, foto grande, menu e fogli come prima.
+- Annulla in un campo (`storicoTesto` in `pareti.js`): l'annulla del testo di WebKit vale per tutta la pagina, quindi si chiama solo se in quel campo si è scritto qualcosa.
+- «Riduci trasparenza» del Mac: WebKit non ha la media query, lo dice l'app alla pagina (`goTrasparenza`, classe `senza-trasparenza`).
+- Provata su un Mac, app costruita: circa 60 fotogrammi al secondo con 64 e 256 stampe (foto di prova piccole), Annulla nei campi, trascinamento sotto i pannelli, «Posizione», 720×480, chiusura e riapertura. Non provati: «Riduci trasparenza» accesa, foto grandi, VoiceOver, pizzico.
 - Proposte aperte (difetti lasciati):
   - la pagina cade se uno strumento di automazione scrive nel nome di un riquadro attraverso l'accessibilità (2 su 2, mai coi tasti veri); torna all'elenco, dati uguali. Viene da WebKit. Non si sa se succede con VoiceOver
   - nell'elenco delle pareti l'avviso in alto copre la parte alta delle prime schede finché non si chiude; lo stesso sulla parete
   - scrivendo il nome della parete, l'anello del fuoco tocca il pulsante verde della finestra
-- Prossimo passo: pubblicare la 0.2.7 (`CLAUDE.md`, «Pubblicare una versione»); più avanti la 0.3 (server)
+  - se VoiceOver muove lo slider senza mandare tasti, più spostamenti potrebbero diventare un passo solo di Annulla (non provato)
+- Prossimo passo: pubblicare la 0.2.8 (`CLAUDE.md`, «Pubblicare una versione»); più avanti la 0.3 (server)
 
 ## Non provato
-- Un aggiornamento da una Release vera.
 - VoiceOver a voce (nomi e misure sì), pizzico vero sul trackpad, ⌘+ col tasto vero, disco esterno fisico (usata un'immagine disco).
 - Chiusura della sessione e spegnimento del Mac (SPEC §16, criterio 4), «Riduci movimento» acceso dal Mac, «Sostituisci» all'importazione, cambio chiaro/scuro ad app aperta.
 
@@ -43,6 +42,7 @@ Aggiornato il 29/12/2026.
 - Aggiornando `modernc.org/sqlite` si riprova un COMMIT fallito a database occupato: i salvataggi dopo devono riuscire (oggi lo garantisce la 1.64.0).
 - Una copia di riserva accanto all'app non si chiama `Parete.app.bak`: l'aggiornamento usa quel nome e poi la toglie.
 - `test/pagina/comune.mjs` aspetta che la pagina riceva davvero clic e rilascio: Playwright risponde prima.
+- `#parete` ha un bordo trasparente largo quanto i pannelli: le coordinate si contano da `libera()` in `tela.js`, mai da `getBoundingClientRect()`.
 - `aperta.dati` resta sempre lo stesso oggetto (lo tengono i rilasci in corso e le scritture): Annulla ci riversa dentro la copia. Chi cambia la parete chiama `aperta.storia.segna(dati)` e poi `cambiata()`.
 - **Dati vecchi**: la 0.1 non apre più i dati della 0.2 (database alla versione 4). Prima di installare su un altro Mac si copiano.
 - Wails: dal motore mai `ExecJS` né `InvokeSync`, che aspettano il thread principale; mai `ToggleMaximise`, che toglie la misura minima. Versione fissa: se si aggiorna, si riprova l'uscita dal Dock e si rifanno le prove della parte Mac e dell'aggiornamento. L'uscita dal Dock non passa da `OnShutdown`: ciò che deve succedere alla fine sta in `goFine` (`app/finestra_darwin.go`).

@@ -1,7 +1,7 @@
 // Tappa 5 in pagina (SPEC §5, §10): Riordina col suo avviso, la tastiera, lo spazio attorno a chi cresce.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { apri } from "./comune.mjs";
+import { apri, libera } from "./comune.mjs";
 
 const scheda = (id, nome, scatto) => ({ id, w: 6000, h: 4000, nome, chiave: `${id}-1-2`, scatto });
 const FOTO = {
@@ -85,7 +85,7 @@ test("l'avviso resta 6 secondi, se ne va se la parete cambia e non copre il pann
   await voce(p, "Per nome del file").click();
   await p.locator('.stampa[data-id="1"]').click();
   await p.clock.runFor(500);
-  const [a, pannello, tela] = await Promise.all(["#avviso-basso", "#pannello", "#parete"].map((q) => p.locator(q).boundingBox()));
+  const [a, pannello, tela] = await Promise.all([...["#avviso-basso", "#pannello"].map((q) => p.locator(q).boundingBox()), libera(p)]);
   assert.ok(a.x + a.width <= pannello.x && a.y + a.height <= tela.y + tela.height && a.x >= tela.x);
 });
 
@@ -162,7 +162,7 @@ test("disegnando il riquadro va oltre i sei posti", async () => {
   await p.keyboard.press("Meta+-");
   await fotogramma(p);
   await p.keyboard.press("r");
-  const t = await p.locator("#parete").boundingBox();
+  const t = await libera(p);
   await p.mouse.move(t.x + 20, t.y + 500);
   await p.mouse.down();
   await p.mouse.move(t.x + t.width - 60, t.y + 600, { steps: 4 }); // più vicino al bordo la vista scorrerebbe
@@ -204,6 +204,7 @@ test("foto cambiate: il pannello cambia nome e anteprima, anche dopo un pointerc
   const p = await parete();
   await p.locator('.stampa[data-id="1"]').click();
   const pannello = p.locator("#pannello");
+  await pannello.getByText("Dettagli").click(); // il nome del file sta lì
   const cambia = (nome) => p.evaluate((nome) => window.parete.fotoCambiate([{ ...window.finto.foto[1], nome, chiave: nome }]), nome);
   await cambia("nuovo.jpg");
   await pannello.getByText("nuovo.jpg", { exact: true }).waitFor({ timeout: 2000 });

@@ -108,13 +108,19 @@ test("i comandi partono in fila, anche dopo un errore; i dettagli non aspettano"
 test("dentro l'app: la barra sposta la finestra, i comandi no, e lo schermo intero toglie i semafori", () => {
   const ascolti = {}, messaggi = [], detti = [];
   globalThis.location = { protocol: "wails:" };
-  globalThis.document = { addEventListener: (tipo, f) => { ascolti[tipo] = f; } };
+  const classi = new Map();
+  globalThis.document = {
+    addEventListener: (tipo, f) => { ascolti[tipo] = f; },
+    documentElement: { classList: { toggle: (nome, si) => classi.set(nome, si) } },
+  };
   window.webkit = { messageHandlers: { external: { postMessage: (m) => messaggi.push(m) } } };
   ponte.ascolta({ salvaPerUscire: async () => true });
   ponte.semafori((si) => detti.push(si));
   window.parete.schermoIntero(true);
   window.parete.schermoIntero(false);
   assert.deepEqual(detti, [true, false, true]);
+  window.parete.senzaTrasparenza(true);
+  assert.equal(classi.get("senza-trasparenza"), true);
   assert.deepEqual(messaggi.splice(0), ["wails:runtime:ready"]);
 
   const el = (tagName, attributi = {}) => ({ tagName, getAttribute: (n) => attributi[n] ?? null });

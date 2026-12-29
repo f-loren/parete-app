@@ -87,9 +87,7 @@ export function creaMancanti({ barra, stampe, avvisa, errore, suCambia }) {
       b.addEventListener("click", ritrova);
       const comandi = nodo("div", "comandi");
       comandi.append(b);
-      const prima = dove.querySelector(".suggerimento");
-      if (prima) prima.before(gruppo, comandi);
-      else dove.append(gruppo, comandi);
+      dove.querySelector("[data-innesto]").before(gruppo, comandi);
     },
   };
 }

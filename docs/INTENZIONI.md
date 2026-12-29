@@ -83,6 +83,7 @@ Alla fine dell'analisi: SPEC della v0.1 per il Mac (tavolo, riquadri, etichette,
 | 76 | 27/12 | repository | Il codice sta in un repository pubblico, senza storia precedente. Commit, richieste, note e decisioni non contengono nomi di persone, luoghi, macchine né collegamenti a conversazioni | 27/12, schede; supera 44 |
 | 77 | 29/12 | aspetto | L'interfaccia passa a PindotUI 2026.12.14 con le scelte di prima (72-74) invariate. Le tinte di stato hanno il significato della libreria: «Non trovato», di una foto mancante, è in rosa | 29/12 |
 | 78 | 29/12 | aspetto | Nel pannello a destra i comandi («Foto grande», «Ritrova cartella», «Sposta in riquadro…», «Sfoglia», «Esporta») sono «comandi in riga» della libreria: senza fondo, con l'icona, uno per riga | 29/12, scheda con le due schermate a confronto; precisa 74 |
+| 79 | 29/12 | aspetto | «Vetro», nella schermata della parete: la barra diventa due pillole, il pannello è alto quanto il contenuto e lo stato è una pillola; tutti staccati dai bordi, ad angoli tondi, con fondo bianco al 24% di trasparenza e la sfocatura di ciò che sta sotto. Le stampe passano sotto. La posizione nella serie si sceglie con uno slider e un campo al posto di ‹ ›; «Dettagli» e «Scorciatoie» sono sezioni chiuse. Elenco, foto grande, menu e fogli restano come prima | 29/12, scheda con tre proposte («Vetro», «Luce», «Colore»); supera 60 per barra e pannello pieni e attaccati; precisa 74 e 78 |
 
 ## Alternative scartate
 | alternativa | perché no | decisione |

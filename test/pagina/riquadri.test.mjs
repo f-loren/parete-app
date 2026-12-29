@@ -1,7 +1,7 @@
 // I riquadri sotto le mani, da fermi (SPEC §5): si disegnano, le stampe entrano ed escono, il pannello.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { apri, dalMenu } from "./comune.mjs";
+import { apri, dalMenu, libera } from "./comune.mjs";
 
 const ora = Date.now();
 const foto = (id) => ({ id, w: 6000, h: 4000, nome: `DSC_${1000 + id}.jpg`, chiave: `${id}-1-2` });
@@ -34,8 +34,8 @@ const pannello = (p) => p.locator("#pannello");
 /** Lo schermo, dato un punto della parete. */
 const schermo = (p, x, y) => p.evaluate(([x, y]) => {
   const m = new DOMMatrix(document.querySelector(".mondo").style.transform);
-  const t = document.querySelector("#parete").getBoundingClientRect();
-  return { x: t.x + m.e + x * m.a, y: t.y + m.f + y * m.a };
+  const t = document.querySelector("#parete"), r = t.getBoundingClientRect(); // la zona libera sta dentro il bordo
+  return { x: r.x + t.clientLeft + m.e + x * m.a, y: r.y + t.clientTop + m.f + y * m.a };
 }, [x, y]);
 /** Il centro del posto `i` (da 0) di un riquadro in (qx, qy), medie, tre colonne. */
 const posto = (p, i, qx = 0, qy = 0) => schermo(p, qx + 22 + (i % 3) * 166 + 71, qy + 52 + Math.floor(i / 3) * 128 + 49);
@@ -176,7 +176,7 @@ test("pallino solo nei riquadri e sempre della stessa misura; targhetta solo sul
   assert.ok(Math.abs((await largo()) - a1) < 0.5, `${a1} e ${await largo()}`);
 });
 
-test("il pannello della stampa: dati, posizione con ‹ ›, «Esce come»; il suo comparire non sposta la vista", async () => {
+test("il pannello della stampa: dati in «Dettagli», posizione con slider e campo, «Esce come»; il suo comparire non sposta la vista", async () => {
   const p = await parete(SEI, []);
   await p.evaluate(() => { window.finto.dettagli[1] = { nome: "x", cartella: "y", formato: "JPEG", w: 6000, h: 4000, scatto: "2026-09-14T16:05:00", camera: "" }; });
   const prima = await vista(p), c = await centro(p, 1);
@@ -188,11 +188,13 @@ test("il pannello della stampa: dati, posizione con ‹ ›, «Esce come»; il s
   assert.equal(await vista(p), prima);
   assert.deepEqual(await centro(p, 1), c);
   assert.equal(await pannello(p).locator("h2").textContent(), "Stampa selezionata");
+  assert.equal(await pannello(p).getByText("14 set 2026, 16:05").isVisible(), false, "«Dettagli» parte chiusa");
+  await pannello(p).getByText("Dettagli").click();
   await pannello(p).getByText("14 set 2026, 16:05").waitFor();
   await pannello(p).getByText("JPEG, 6000\u00a0×\u00a04000").waitFor();
   assert.match(await pannello(p).locator(".anteprima").getAttribute("src"), /\/foto\/1\/miniatura/);
   assert.equal(await pannello(p).locator('[data-dato="riquadro"]').textContent(), "Nessuno, è sparsa");
-  assert.equal(await pannello(p).locator('[data-dato="posizione"]').count(), 0);
+  assert.equal(await pannello(p).getByRole("slider").count(), 0);
   await clic(p, await centro(p, 2), "Meta");
   assert.equal(await pannello(p).locator("h2").textContent(), "2 stampe selezionate");
   await clic(p, await schermo(p, 250, 300)); // vuoto, sopra le stampe
@@ -200,16 +202,17 @@ test("il pannello della stampa: dati, posizione con ‹ ›, «Esce come»; il s
 
   const q = await parete(SEI, [riq(1, 0, 0, [1, 2, 3])]);
   await clic(q, await centro(q, 1));
-  const posizione = pannello(q).locator('[data-dato="posizione"]');
-  assert.equal(await posizione.textContent(), "1 di 3");
+  const campo = pannello(q).getByRole("spinbutton", { name: /Posizione in/ });
+  const slider = pannello(q).getByRole("slider", { name: "Posizione" });
+  const posizione = async () => [await campo.inputValue(), await slider.inputValue(), await pannello(q).locator('[data-dato="di"]').textContent()];
+  assert.deepEqual(await posizione(), ["1", "1", "di 3"]);
   assert.equal(await pannello(q).locator('[data-dato="uscita"]').textContent(), "serie-1-01.jpg");
-  const indietro = pannello(q).getByRole("button", { name: "Sposta al posto prima" });
-  const avanti = pannello(q).getByRole("button", { name: "Sposta al posto dopo" });
-  assert.equal(await indietro.isDisabled(), true);
-  await avanti.click();
-  assert.equal(await posizione.textContent(), "2 di 3");
-  await avanti.click();
-  assert.equal(await avanti.isDisabled(), true);
+  await slider.press("ArrowLeft"); // già al primo posto
+  assert.deepEqual(await salvata(q), [1, 2, 3]);
+  await slider.press("ArrowRight");
+  assert.deepEqual(await posizione(), ["2", "2", "di 3"]);
+  await slider.press("ArrowRight");
+  await slider.press("ArrowRight"); // già all'ultimo
   assert.deepEqual(await salvata(q), [2, 3, 1]);
   await q.keyboard.press("Meta+z");
   assert.deepEqual(await salvata(q), [2, 1, 3]);

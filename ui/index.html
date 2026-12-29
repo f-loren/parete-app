@@ -333,24 +333,39 @@
   <template id="t-p-stampa">
     <h2 class="scheda-t">Stampa selezionata</h2>
     <div class="anteprima-cornice"><img class="anteprima" alt=""></div>
-    <div class="comandi"><button type="button" class="btn nudo" data-chiave="grande" title="Foto grande (Spazio o doppio clic)"><svg class="ic ic-piccola" aria-hidden="true"><use href="pindot/icone.svg#image"/></svg>Foto grande</button></div>
-    <dl class="gruppo">
-      <div class="riga"><dt>File</dt><dd data-dato="file"></dd></div>
-      <div class="riga"><dt>Riquadro</dt><dd data-dato="riquadro"></dd></div>
-      <div class="riga" data-in-serie><dt>Posizione</dt><dd class="posizione"><span data-dato="posizione"></span>
-        <span class="passi" role="group" aria-label="Sposta nella serie">
-          <button type="button" class="btn ib piccolo nudo" data-chiave="prima" data-passo="-1" aria-label="Sposta al posto prima"><svg class="ic ic-piccola" aria-hidden="true"><use href="pindot/icone.svg#chevron-left"/></svg></button>
-          <button type="button" class="btn ib piccolo nudo" data-chiave="dopo" data-passo="1" aria-label="Sposta al posto dopo"><svg class="ic ic-piccola" aria-hidden="true"><use href="pindot/icone.svg#chevron-right"/></svg></button>
-        </span></dd></div>
-      <div class="riga" data-in-serie><dt>Esce come</dt><dd><span class="uscita pill" data-dato="uscita"></span></dd></div>
-      <div class="riga"><dt>Scattata</dt><dd data-dato="scatto"></dd></div>
-      <div class="riga"><dt>Formato</dt><dd data-dato="formato"></dd></div>
-    </dl>
+    <div class="posto slider-riga" data-in-serie>
+      <label for="posto-campo">Posizione in&nbsp;<span class="swatch" aria-hidden="true"></span><span data-dato="riquadro"></span></label>
+      <input class="slider" type="range" min="1" step="1" data-chiave="posto" aria-label="Posizione">
+      <input class="inp" id="posto-campo" type="number" min="1" step="1" data-chiave="posto-campo">
+      <span data-dato="di"></span>
+    </div>
+    <!-- data-innesto: mancanti e etichette stanno prima, «Sposta in riquadro…» dentro -->
+    <div class="comandi" data-innesto><button type="button" class="btn nudo" data-chiave="grande" title="Foto grande (Spazio o doppio clic)"><svg class="ic ic-piccola" aria-hidden="true"><use href="pindot/icone.svg#image"/></svg>Foto grande</button></div>
+    <details class="sezione piana" data-sezione="dettagli">
+      <summary data-chiave="sezione-dettagli">Dettagli<svg class="ic ic-piccola chev" aria-hidden="true"><use href="pindot/icone.svg#chevron-down"/></svg></summary>
+      <div class="sezione-c">
+        <dl class="gruppo">
+          <div class="riga"><dt>File</dt><dd data-dato="file"></dd></div>
+          <div class="riga" data-sparsa><dt>Riquadro</dt><dd data-dato="riquadro"></dd></div>
+          <div class="riga" data-in-serie><dt>Esce come</dt><dd data-dato="uscita"></dd></div>
+          <div class="riga"><dt>Scattata</dt><dd data-dato="scatto"></dd></div>
+          <div class="riga"><dt>Formato</dt><dd data-dato="formato"></dd></div>
+        </dl>
+      </div>
+    </details>
     <p class="suggerimento hint" data-in-serie><kbd>⌥←</kbd> <kbd>⌥→</kbd> la spostano di un posto. <kbd>Spazio</kbd> apre la foto grande.</p>
     <p class="suggerimento hint" data-sparsa><kbd>Spazio</kbd> apre la foto grande.</p>
   </template>
+  <!-- Gli aiuti di ogni stato del pannello finiscono qui (js/pannello.js). -->
+  <template id="t-scorciatoie">
+    <details class="sezione piana" data-sezione="scorciatoie">
+      <summary data-chiave="sezione-scorciatoie">Scorciatoie<svg class="ic ic-piccola chev" aria-hidden="true"><use href="pindot/icone.svg#chevron-down"/></svg></summary>
+      <div class="sezione-c"></div>
+    </details>
+  </template>
   <template id="t-p-molte">
     <h2 class="scheda-t"></h2>
+    <div class="comandi" data-innesto></div>
     <p class="suggerimento hint">Trascinale insieme. <kbd>⌘D</kbd> le duplica, <kbd>⌫</kbd> le toglie dalla parete.</p>
   </template>
   <template id="t-p-riquadro">

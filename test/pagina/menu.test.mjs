@@ -193,10 +193,10 @@ test("criterio 13: solo tastiera, al terzo posto con ⌥←, poi ⌘E e Invio; i
   assert.equal(await p.getByRole("complementary", { name: "Selezione e riquadri" }).count(), 1);
 });
 
-test("dalle frecce del pannello si sente il posto nuovo", async () => {
+test("dallo slider del pannello si sente il posto nuovo", async () => {
   const p = await parete();
   await una(p, 2).click();
-  await p.getByRole("button", { name: "Sposta al posto dopo" }).click();
+  await p.getByRole("slider", { name: "Posizione" }).press("ArrowRight");
   assert.equal(await detto(p), "Riquadro mare, foto 3 di 5");
 });
 

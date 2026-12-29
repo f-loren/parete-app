@@ -72,6 +72,7 @@ function finestraGo(dico) {
   dico(true);
   // Si chiama dopo `ascolta`, che rifà `window.parete`.
   window.parete.schermoIntero = (si) => dico(!si);
+  window.parete.senzaTrasparenza = (si) => document.documentElement.classList.toggle("senza-trasparenza", si);
   let premuto = false, doppio = null;
   document.addEventListener("mousedown", (e) => {
     if (e.button !== 0 || (e.detail !== 1 && e.detail !== 2) || !sposta(e.composedPath())) return;
